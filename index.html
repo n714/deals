@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Slickdeals 好 Deal</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #eceef1;
+        --ink: #16181d;
+        --ink-2: #4c5261;
+        --ink-3: #7a8194;
+        --line: #dde0e6;
+        --accent: #d93a1e;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee9;
+        --gold: #9a6a00;
+        --gold-soft: #fdf3d7;
+        --green: #177245;
+        --green-soft: #e3f3ea;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101216;
+          --surface: #1a1d23;
+          --surface-2: #23262e;
+          --ink: #f2f3f5;
+          --ink-2: #b9bec9;
+          --ink-3: #8b91a0;
+          --line: #2e323c;
+          --accent: #ff6a4d;
+          --accent-ink: #1a0d08;
+          --accent-soft: #3a1d15;
+          --gold: #e8bc55;
+          --gold-soft: #38300f;
+          --green: #5cc78d;
+          --green-soft: #14301f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- shell : sidebar + main ---------- */
+      .shell {
+        display: grid; grid-template-columns: 218px minmax(0, 1fr);
+        gap: 18px; align-items: start;
+      }
+      .main-col { min-width: 0; }
+
+      .side-nav {
+        position: sticky; top: 16px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 10px;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .side-nav .nav-label {
+        font-size: 13px; font-weight: 700; color: var(--ink-3);
+        padding: 2px 8px 6px;
+      }
+      .site-filter-btn {
+        font: inherit; text-align: left; cursor: pointer;
+        background: transparent; color: var(--ink);
+        border: 1px solid transparent; border-radius: 10px;
+        padding: 10px 12px; min-height: 44px; width: 100%;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 16px; font-weight: 600; line-height: 1.3;
+      }
+      .site-filter-btn .nav-sub { font-size: 12px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+      .site-filter-btn:hover { background: var(--surface-2); }
+      .site-filter-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .site-filter-btn[aria-pressed="true"] .nav-sub { color: var(--bg); opacity: .75; }
+      .site-filter-btn:active { transform: scale(.98); }
+      .side-nav .nav-home {
+        margin-top: 6px; padding: 8px; border-top: 1px solid var(--line);
+        font-size: 13px; color: var(--ink-3); line-height: 1.5;
+      }
+      @media (max-width: 760px) {
+        .shell { grid-template-columns: 1fr; }
+        .side-nav {
+          position: static; flex-direction: row; flex-wrap: nowrap;
+          overflow-x: auto; -webkit-overflow-scrolling: touch;
+          padding: 8px; gap: 8px; scrollbar-width: none;
+        }
+        .side-nav::-webkit-scrollbar { display: none; }
+        .side-nav .nav-label, .side-nav .nav-home { display: none; }
+        .site-filter-btn {
+          flex: 0 0 auto; width: auto; white-space: nowrap;
+          border: 1px solid var(--line); border-radius: 999px;
+          background: var(--surface); padding: 8px 14px; min-height: 40px;
+          justify-content: center;
+        }
+        .site-filter-btn .nav-sub { display: none; }
+      }
+
+      /* ---------- header ---------- */
+      .page-head { margin: 6px 0 18px; }
+      .page-head h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: .01em; }
+      .page-head h1 .en { color: var(--accent); }
+      .updated { color: var(--ink-2); font-size: 15px; margin: 0; }
+      .updated strong { color: var(--ink); font-weight: 600; }
+      .head-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .refresh-btn {
+        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+        background: var(--ink); color: var(--bg);
+        border: 0; border-radius: 999px;
+        padding: 8px 18px; min-height: 40px;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .refresh-btn:active { transform: scale(.96); }
+
+      /* ---------- Muse invite / sign up ---------- */
+      .invite-banner {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      }
+      .invite-text { min-width: 0; flex: 1 1 260px; }
+      .invite-text strong { font-size: 17px; display: block; line-height: 1.3; }
+      .invite-text p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+      .invite-text code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-weight: 800; letter-spacing: .06em; color: var(--ink);
+        background: var(--gold-soft); border-radius: 6px; padding: 1px 7px; white-space: nowrap;
+      }
+      .invite-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .signup-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; font-size: 16px; text-decoration: none;
+        border-radius: 999px; padding: 10px 18px; min-height: 44px; white-space: nowrap;
+      }
+      .signup-btn:hover { text-decoration: underline; }
+      .invite-copy {
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        background: var(--surface-2); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 8px 14px; min-height: 40px; white-space: nowrap;
+      }
+      .invite-copy:active { transform: scale(.97); }
+      .invite-copy.done { background: var(--green); color: #fff; border-color: var(--green); }
+      @media (max-width: 620px) {
+        .invite-banner { padding: 14px; }
+        .invite-actions { width: 100%; }
+        .signup-btn { flex: 1 1 auto; }
+      }
+
+      /* ---------- featured ---------- */
+      .featured {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 26px;
+        /* Stable height: the headline stays on screen at the same size
+           no matter which site is picked in the sidebar, so switching
+           sites never makes the page jump or shake. */
+        min-height: 640px;
+      }
+      @media (max-width: 620px) { .featured { min-height: 0; } }
+      .featured .tag {
+        display: inline-block;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: 14px; font-weight: 700;
+        border-radius: 8px; padding: 3px 10px; margin-bottom: 10px;
+      }
+      .featured h2 { font-size: 24px; line-height: 1.3; margin: 0 0 10px; }
+      .feat-top { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+      .feat-thumb {
+        width: 112px; height: 112px; flex: 0 0 auto;
+        object-fit: cover; border-radius: 12px; background: #fff;
+        border: 1px solid var(--line);
+      }
+      @media (max-width: 620px) { .feat-thumb { width: 88px; height: 88px; } }
+      .featured .lede { color: var(--ink-2); margin: 0; font-size: 17px; }
+      .featured .lede b { color: var(--ink); }
+
+      .math {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        margin: 0 0 18px;
+      }
+      .math .cell {
+        background: var(--surface-2); border-radius: 12px;
+        padding: 12px 10px; text-align: center;
+      }
+      .math .cell .buy { font-size: 14px; color: var(--ink-2); }
+      .math .cell .off { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1.25; }
+      .math .cell.best { background: var(--accent-soft); }
+      .math .cell .note { font-size: 13px; color: var(--ink-2); }
+
+      .code-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        background: var(--gold-soft); border-radius: 12px;
+        padding: 12px 14px; margin-bottom: 18px;
+      }
+      .code-row .label { font-size: 15px; color: var(--ink-2); }
+      .code-row code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 22px; font-weight: 800; letter-spacing: .06em; color: var(--ink);
+      }
+      .copy-btn {
+        margin-left: auto;
+        background: var(--ink); color: var(--bg);
+        border: 0; border-radius: 10px;
+        font: inherit; font-size: 15px; font-weight: 600;
+        padding: 8px 16px; min-height: 40px; cursor: pointer;
+      }
+      .copy-btn:active { transform: scale(.97); }
+      .copy-btn.done { background: var(--green); color: #fff; }
+
+      .steps { margin: 0 0 6px; padding: 0; list-style: none; counter-reset: step; }
+      .steps li {
+        counter-increment: step;
+        position: relative;
+        padding: 0 0 14px 46px;
+      }
+      .steps li::before {
+        content: counter(step);
+        position: absolute; left: 0; top: 1px;
+        width: 32px; height: 32px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; font-size: 17px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .steps li b { font-weight: 700; }
+      .steps .total {
+        background: var(--green-soft); border-radius: 10px;
+        padding: 10px 12px 10px 58px; margin-left: 0;
+      }
+      .steps .total::before { left: 12px; top: 12px; background: var(--green); color: #fff; }
+      .steps .total .big { font-size: 20px; font-weight: 800; color: var(--green); }
+
+      .fineprint { color: var(--ink-2); font-size: 15px; margin: 4px 0 14px; }
+      .fineprint li { margin-bottom: 4px; }
+      ul.fineprint { padding-left: 20px; }
+
+      .src-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        color: var(--accent); font-weight: 700; text-decoration: none;
+        padding: 10px 4px; min-height: 44px;
+      }
+      .src-link:hover { text-decoration: underline; }
+
+      /* ---------- deal list : small thumb beside text ---------- */
+      .section-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        margin: 0 0 6px;
+      }
+      .section-head h2 { font-size: 22px; margin: 0; }
+      .section-head p { color: var(--ink-3); font-size: 14px; margin: 0; }
+      .filter-status { color: var(--ink-2); font-size: 15px; margin: 2px 0 14px; }
+      .filter-status b { color: var(--accent); }
+
+      .deal-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 980px) { .deal-list { grid-template-columns: 1fr; } }
+      .deal {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 14px;
+        display: flex; gap: 14px; align-items: flex-start;
+      }
+      .deal .thumb {
+        width: 104px; height: 104px; flex: 0 0 auto;
+        object-fit: cover; border-radius: 10px;
+        background: #fff; border: 1px solid var(--line);
+      }
+      @media (max-width: 620px) { .deal .thumb { width: 84px; height: 84px; } }
+      .deal-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+      .deal .site-name { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+      .deal h3 { font-size: 17px; line-height: 1.35; margin: 0; }
+      .deal .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+      .deal .price { font-size: 24px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+      .deal .was { color: var(--ink-3); text-decoration: line-through; font-size: 15px; }
+      .deal .store { color: var(--ink-3); font-size: 13px; font-weight: 600; }
+      .deal a.go {
+        margin-top: auto; padding-top: 6px;
+        color: var(--accent); font-weight: 700; font-size: 15px; text-decoration: none;
+        display: inline-flex; align-items: center; min-height: 32px;
+      }
+      .deal a.go:hover { text-decoration: underline; }
+      .deal .deal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; }
+      .deal .thumbs {
+        background: var(--gold-soft); color: var(--gold);
+        font-size: 13px; font-weight: 800; border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+      }
+      .deal .posted { color: var(--ink-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
+      .deal .save { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+      /* ---------- toolbar : sort + view toggle ---------- */
+      .toolbar {
+        display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+        margin: 0 0 14px;
+      }
+      .tool-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tool-label { font-size: 14px; font-weight: 700; color: var(--ink-3); }
+      .tool-btn {
+        font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 15px; min-height: 40px;
+      }
+      .tool-btn:hover { background: var(--surface-2); }
+      .tool-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .tool-btn:active { transform: scale(.97); }
+
+      /* ---------- list view : one deal per row ---------- */
+      .deal-list.list-view { grid-template-columns: 1fr; gap: 8px; }
+      .deal-list.list-view .deal { padding: 10px 12px; gap: 12px; align-items: center; }
+      .deal-list.list-view .thumb { width: 72px; height: 72px; }
+      .deal-list.list-view .deal h3 { font-size: 16px; }
+      .deal-list.list-view .deal .price { font-size: 20px; }
+      .deal-list.list-view .deal a.go { padding-top: 2px; min-height: 28px; }
+      @media (max-width: 620px) {
+        .deal-list.list-view .thumb { width: 60px; height: 60px; }
+      }
+
+      .feat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+      .feat-meta .thumbs {
+        background: var(--gold-soft); color: var(--gold);
+        font-size: 14px; font-weight: 800; border-radius: 999px; padding: 3px 11px;
+      }
+      .feat-meta .posted { color: var(--ink-2); font-size: 14px; font-weight: 600; }
+
+      .empty-note {
+        display: none;
+        background: var(--surface); border: 1px dashed var(--line);
+        border-radius: var(--radius); padding: 22px; text-align: center; color: var(--ink-2);
+        margin-top: 14px;
+      }
+
+      /* ---------- site info (follows sidebar selection) ---------- */
+      .site-info { margin-top: 26px; }
+      .site-panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px;
+        display: none; flex-direction: column; gap: 8px;
+      }
+      .site-panel.active { display: flex; }
+      .site-panel h2 { font-size: 21px; margin: 0; }
+      .site-panel h2 .zh { color: var(--ink-2); font-size: 15px; font-weight: 600; }
+      .site-panel .what { color: var(--ink-2); font-size: 15px; margin: 0; line-height: 1.6; }
+      .site-panel .flag {
+        align-self: flex-start;
+        background: var(--gold-soft); color: var(--gold);
+        font-size: 13px; font-weight: 700; border-radius: 7px; padding: 3px 9px;
+      }
+      .site-panel.cn { border-color: var(--gold); }
+      .site-panel a.go {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        margin-top: 4px; align-self: flex-start;
+        background: var(--surface-2); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; min-height: 44px;
+        font-weight: 700; font-size: 16px; text-decoration: none;
+      }
+      .site-panel .site-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+      .site-panel .site-links a {
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+        border-radius: 999px; padding: 8px 14px; min-height: 40px;
+        display: inline-flex; align-items: center;
+        font-weight: 600; font-size: 15px; text-decoration: none;
+      }
+
+      footer { margin-top: 26px; color: var(--ink-3); font-size: 14px; line-height: 1.6; }
+      footer a { color: var(--ink-2); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="shell">
+
+        <!-- ===== Sidebar : filter deals by site ===== -->
+        <nav class="side-nav" aria-label="按网站筛选 Deal">
+          <span class="nav-label">看哪个网站的 Deal</span>
+          <button class="site-filter-btn" type="button" data-site-filter="all" aria-pressed="true">全部 / 首页 <span class="nav-sub">混排</span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="slickdeals" aria-pressed="false">Slickdeals</button>
+          <button class="site-filter-btn" type="button" data-site-filter="dealmoon" aria-pressed="false">Dealmoon <span class="nav-sub">中文站</span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="dealnews" aria-pressed="false">DealNews</button>
+          <button class="site-filter-btn" type="button" data-site-filter="bens" aria-pressed="false">Ben's Bargains</button>
+          <button class="site-filter-btn" type="button" data-site-filter="brads" aria-pressed="false">Brad's Deals</button>
+          <button class="site-filter-btn" type="button" data-site-filter="tech" aria-pressed="false">TechBargains</button>
+          <button class="site-filter-btn" type="button" data-site-filter="woot" aria-pressed="false">Woot!</button>
+          <button class="site-filter-btn" type="button" data-site-filter="hip2save" aria-pressed="false">Hip2Save</button>
+          <p class="nav-home">默认是全部网站混在一起看；点一个站名，只看那个站的 deal。</p>
+        </nav>
+
+        <div class="main-col">
+
+          <header class="page-head">
+            <h1><span class="en">Slickdeals</span> 好 Deal</h1>
+            <div class="head-row">
+              <button class="refresh-btn" id="refresh-btn" type="button">↻ 刷新</button>
+              <p class="updated">最后更新：<strong>2026 年 12 月 9 日上午 11:22</strong>（洛杉矶时间）· 头条每天早上更新一次 · 点刷新看最新版</p>
+            </div>
+          </header>
+
+          <!-- ===== Muse invite : sign up with Nelson's code ===== -->
+          <section class="invite-banner" aria-label="用邀请码注册 Muse">
+            <div class="invite-text">
+              <strong>新人福利：用邀请码注册 Muse，领新人奖励</strong>
+              <p>还没注册 Muse？点右边 Sign up 注册，注册时填邀请码 <code id="invite-code">3F6H6Q</code>，即可领取新人奖励。具体奖励以 Muse 注册页面显示为准。</p>
+            </div>
+            <div class="invite-actions">
+              <a class="signup-btn" href="https://muse.ai" target="_blank" rel="noopener">Sign up · 邀请码 3F6H6Q</a>
+              <button class="invite-copy" id="copy-invite-btn" type="button">复制邀请码</button>
+            </div>
+          </section>
+
+          <!-- ===== Featured: Costco x Uber Eats (Slickdeals) ===== -->
+          <section class="featured" id="featured" data-site="slickdeals" aria-labelledby="feat-title">
+            <span class="tag">今日头条 · Slickdeals</span>
+            <h2 id="feat-title">Costco 用 Uber Eats 送货：满 $100 减 20%，最高减 $60</h2>
+            <p class="feat-meta"><span class="thumbs">赞 335</span><span class="posted">12月3日发布 · 96.6K 次浏览</span></p>
+            <div class="feat-top">
+              <img class="feat-thumb" src="https://www.shefinds.com/cdn-cgi/image/quality=80,format=auto,onerror=redirect,metadata=none/https://www.shefinds.com/files/2023/10/Costco-shopping-cart-at-checkout.jpg" alt="Costco 结账处的购物车" width="112" height="112" />
+              <p class="lede">Costco 会员在 Uber Eats 上点 Costco 送货，结账输入优惠码就是 8 折。<b>只需 Costco 会员，只能送货、不能自提，限用一次。</b></p>
+            </div>
+
+            <div class="math" aria-label="减多少看买多少">
+              <div class="cell">
+                <div class="buy">买 $100</div>
+                <div class="off">减 $20</div>
+                <div class="note">刚到门槛</div>
+              </div>
+              <div class="cell">
+                <div class="buy">买 $200</div>
+                <div class="off">减 $40</div>
+                <div class="note">&nbsp;</div>
+              </div>
+              <div class="cell best">
+                <div class="buy">买 $300</div>
+                <div class="off">减 $60</div>
+                <div class="note">封顶，最划算</div>
+              </div>
+            </div>
+
+            <div class="code-row">
+              <span class="label">优惠码</span>
+              <code id="promo-code">UBERCOSTCO</code>
+              <button class="copy-btn" id="copy-btn" type="button">复制</button>
+            </div>
+
+            <ol class="steps">
+              <li><b>先买礼卡（可选，再省一层）：</b>在 Costco 买 Uber 礼卡，$79.99 买 $100 面值，先充进你的 Uber 账户。注意：不要在 Uber Eats 里买礼卡；礼卡金额不算进下面的 $300。</li>
+              <li><b>凑单到 $300：</b>打开 Uber Eats，选 Costco 送货（下单前先把 Costco 会员绑到 Uber Eats 账户里），购物车凑到正好 $300。</li>
+              <li><b>输码确认：</b>结账时输入 <b>UBERCOSTCO</b>，确认已减 $60、应付变成 $240，再付款。</li>
+              <li class="total"><b>付款顺序：</b>先用充好的 $100 礼卡，剩下 $140 用银行卡付。<br>$300 的东西实际花 <span class="big">$79.99 + $140 = $219.99</span>（不算运费、小费和加价）</li>
+            </ol>
+
+            <ul class="fineprint">
+              <li>有效期到 <b>2027 年 1 月 1 日凌晨 2:59（美东时间）</b>，限用一次。</li>
+              <li>Uber Eats 上的 Costco 价格比店里贵约 10–15%，另有服务费和小费。</li>
+              <li>Apple 产品不参加；酒类等受管制商品可能不参加。</li>
+              <li>结账前截个图，确认 $60 已经扣掉再付钱。</li>
+            </ul>
+
+            <a class="src-link" href="https://slickdeals.net/sh/thread-20469861/e/3/c/deal-details/au/34bc4d22f37711f191e52a5caf584d55/" target="_blank" rel="noopener">看 Slickdeals 原帖 →</a>
+          </section>
+
+          <!-- ===== Combined deal list : all sites mixed ===== -->
+          <section aria-labelledby="list-title">
+            <div class="section-head">
+              <h2 id="list-title">全部网站今日好 Deal</h2>
+              <p>所有网站混在一起</p>
+            </div>
+            <p class="filter-status" id="filter-status">现在看的是：<b>全部网站</b></p>
+
+            <div class="toolbar">
+              <div class="tool-group" role="group" aria-label="排序">
+                <span class="tool-label">排序</span>
+                <button class="tool-btn" type="button" data-sort="best" aria-pressed="true">好 Deal 优先</button>
+                <button class="tool-btn" type="button" data-sort="newest" aria-pressed="false">最新优先</button>
+              </div>
+              <div class="tool-group" role="group" aria-label="显示方式">
+                <span class="tool-label">显示</span>
+                <button class="tool-btn" type="button" data-view="card" aria-pressed="true">卡片</button>
+                <button class="tool-btn" type="button" data-view="list" aria-pressed="false">列表</button>
+              </div>
+            </div>
+
+            <div class="deal-list" id="deal-list">
+              <!-- Deal cards are rendered by JS from the JSON data below (same data as assets/deals.json). -->
+            </div>
+            <p class="empty-note" id="empty-note">这个网站暂时没有 deal。</p>
+          </section>
+
+          <!-- ===== Site info : follows sidebar selection ===== -->
+          <section class="site-info" aria-label="网站介绍">
+            <article class="site-panel active" data-panel="all">
+              <h2>这些网站都是干什么的</h2>
+              <p class="what">左边点一个网站名，上面的清单就只剩那个站的 deal，这里也会换成那个站的介绍。想直接去逛，点下面的站名就是各站首页：</p>
+              <div class="site-links">
+                <a href="https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&amp;src=occasion-banner-fp" target="_blank" rel="noopener">Slickdeals 首页</a>
+                <a href="https://www.dealmoon.com/" target="_blank" rel="noopener">Dealmoon 首页</a>
+                <a href="https://www.dealnews.com:443/?INTNAV=fNav:Home" target="_blank" rel="noopener">DealNews 首页</a>
+                <a href="https://bensbargains.com/" target="_blank" rel="noopener">Ben's Bargains 首页</a>
+                <a href="https://www.bradsdeals.com/" target="_blank" rel="noopener">Brad's Deals 首页</a>
+                <a href="https://www.techbargains.com/" target="_blank" rel="noopener">TechBargains 首页</a>
+                <a href="https://www.woot.com/" target="_blank" rel="noopener">Woot! 首页</a>
+                <a href="https://hip2save.com/" target="_blank" rel="noopener">Hip2Save 首页</a>
+              </div>
+            </article>
+
+            <article class="site-panel" data-panel="slickdeals" hidden>
+              <h2>Slickdeals</h2>
+              <p class="what">社区投票型 deal 站，大家发帖、大家点赞，赞数高的才上首页。这个页面上的精选主要来自这里。</p>
+              <a class="go" href="https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&amp;src=occasion-banner-fp" target="_blank" rel="noopener">打开 Slickdeals 首页 →</a>
+            </article>
+
+            <article class="site-panel cn" data-panel="dealmoon" hidden>
+              <span class="flag">中文站 · 最适合你</span>
+              <h2>Dealmoon <span class="zh">北美省钱快报</span></h2>
+              <p class="what">专门给华人看的中文 deal 站，编辑精选加网友投稿，美妆、奢侈品、电子产品、日用品都有。看不懂英文站的时候先看这个。</p>
+              <a class="go" href="https://www.dealmoon.com/" target="_blank" rel="noopener">打开 Dealmoon 首页 →</a>
+            </article>
+
+            <article class="site-panel" data-panel="dealnews" hidden>
+              <h2>DealNews</h2>
+              <p class="what">编辑人工挑选，和 Slickdeals 最像，但数量更少、更精。全品类：电子、家居、服装、礼卡都有。</p>
+              <a class="go" href="https://www.dealnews.com:443/?INTNAV=fNav:Home" target="_blank" rel="noopener">打开 DealNews 首页 →</a>
+            </article>
+
+            <article class="site-panel" data-panel="bens" hidden>
+              <h2>Ben's Bargains</h2>
+              <p class="what">老牌 deal 站，偏电子和数码：电视、音响、电脑、手机配件。带价格历史，能看出是不是真降价。</p>
+              <a class="go" href="https://bensbargains.com/" target="_blank" rel="noopener">打开 Ben's Bargains 首页 →</a>
+            </article>
+
+            <article class="site-panel" data-panel="brads" hidden>
+              <h2>Brad's Deals</h2>
+              <p class="what">数量少、挑得严，什么品类都有，还有不少只有它家才有的独家优惠码。适合不想刷一大堆帖子的人。</p>
+              <a class="go" href="https://www.bradsdeals.com/" target="_blank" rel="noopener">打开 Brad's Deals 首页 →</a>
+            </article>
+
+            <article class="site-panel" data-panel="tech" hidden>
+              <h2>TechBargains</h2>
+              <p class="what">只做科技产品：笔记本、平板、显示器、手机。更新很快，买电脑前值得先来这看一眼。</p>
+              <a class="go" href="https://www.techbargains.com/" target="_blank" rel="noopener">打开 TechBargains 首页 →</a>
+            </article>
+
+            <article class="site-panel" data-panel="woot" hidden>
+              <h2>Woot!</h2>
+              <p class="what">亚马逊旗下的每日特价站，清仓和翻新货多，价格常常很低，但卖完就没了。Prime 会员免邮。</p>
+              <a class="go" href="https://www.woot.com/" target="_blank" rel="noopener">打开 Woot 首页 →</a>
+            </article>
+
+            <article class="site-panel" data-panel="hip2save" hidden>
+              <h2>Hip2Save</h2>
+              <p class="what">偏家庭和日常：超市、药店、日用品、餐厅免费吃喝，优惠券搭配讲得很细。适合囤日用品时看。</p>
+              <a class="go" href="https://hip2save.com/" target="_blank" rel="noopener">打开 Hip2Save 首页 →</a>
+            </article>
+          </section>
+
+          <footer>
+            <p>价格是 2026 年 12 月 9 日抓取时的数字，各站的 deal 随时可能涨价或下架，下单前点进原帖再确认一次。</p>
+            <p>赞数和发布日期来自 Slickdeals 原帖，2026 年 12 月 9 日上午核对；其他网站没有赞数系统的，卡片上显示的是本页 12 月 9 日的收录日期。头条每天早上换一次当天最好的 deal，不做每小时自动更新。</p>
+            <p>来源：左侧各网站</p>
+          </footer>
+
+        </div>
+      </div>
+    </main>
+
+
+    <script type="application/json" id="deals-data">
+{
+  "updated": "2026-12-09T11:22:00-08:00",
+  "updatedLabel": "2026 年 12 月 9 日上午 11:22",
+  "deals": [
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "9L HOTOR 保温午餐包（黑色）· 码 26DEC50FF",
+      "price": "$5.00",
+      "store": "Amazon",
+      "thumbs": 112,
+      "posted": "2026-12-03",
+      "postedLabel": "12月3日发布",
+      "img": "https://i5.walmartimages.com/seo/HOTOR-Insulated-Lunch-Box-for-Men-and-Women_fab6ce09-1f9e-4d8e-a61e-b439510f8cdb.23bcd5781d2c7503cac1a56fcae58d70.jpeg",
+      "alt": "HOTOR 黑色保温午餐包",
+      "url": "https://slickdeals.net/f/20468730-9l-hotor-insulated-lunch-bag-black-4-99-free-shipping-w-prime-or-on-35",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$13"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Apple Watch Series 12 智能手表",
+      "price": "$299",
+      "store": "Best Buy 起",
+      "thumbs": 254,
+      "posted": "2026-12-06",
+      "postedLabel": "12月6日发布",
+      "img": "https://cdn.shopify.com/s/files/1/0630/1728/7841/products/1_1611ff6c-7b27-4626-adf3-751d5592a8c9.jpg?v=1705991595",
+      "alt": "Apple Watch 智能手表",
+      "url": "https://slickdeals.net/f/20488569-apple-watch-series-12-42mm-titanium-case-from-599-42mm-aluminium-case-w-milanese-loop-from-349-more-best-buy?attrsrc=Occasion%3ABanner%3ACyberWeek%7CFeed%3AID%3A690a80d40c95f15246719618%7CFeed%3ABlock%3A690a83c60d77f723f6b17058&src=blackfriday-bigsearchblock",
+      "linkText": "去 Slickdeals 看原帖 →"
+    },
+    {
+      "site": "tech",
+      "siteName": "TechBargains",
+      "title": "Lenovo V14 笔记本（i7 / 16GB / 1TB）",
+      "price": "$629",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://klg.ge/wp-content/uploads/2024/09/83DR005DRK-2-700x500.jpg",
+      "alt": "Lenovo 笔记本电脑",
+      "url": "https://www.techbargains.com/",
+      "linkText": "去 TechBargains 看这个 deal →"
+    },
+    {
+      "site": "dealnews",
+      "siteName": "DealNews",
+      "title": "Greenworks 1900 PSI 电动高压清洗机",
+      "price": "$109",
+      "store": "Lowe's",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.greenworkstools.com/cdn/shop/files/5121002_1.jpg?v=1724309749",
+      "alt": "Greenworks 高压清洗机",
+      "url": "https://www.dealnews.com:443/?INTNAV=fNav:Home",
+      "linkText": "去 DealNews 看这个 deal →",
+      "was": "$179"
+    },
+    {
+      "site": "dealmoon",
+      "siteName": "Dealmoon",
+      "title": "Tide 汰渍洗衣球 112 颗 · 4 盒装",
+      "price": "$57.40",
+      "store": "4 盒价",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://25406cc89712f6f267507bdfda8d4f02.s3.us-east-2.amazonaws.com/images/1544995005_91Bf8vZ6zGL.jpg",
+      "alt": "Tide 汰渍洗衣球",
+      "url": "https://www.dealmoon.com/",
+      "linkText": "去 Dealmoon 看这个 deal →"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "VIZIO 5.1 声霸（Dolby Atmos + 无线低音炮）",
+      "price": "$99",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://m.media-amazon.com/images/I/41STjMJmd+L._AC_SX679_.jpg",
+      "alt": "VIZIO 5.1 声霸音箱",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$198"
+    },
+    {
+      "site": "brads",
+      "siteName": "Brad's Deals",
+      "title": "AMC 两张电影票 + 爆米花 · 码 BRADSBF70",
+      "price": "$23.40",
+      "store": "AMC",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i.pinimg.com/736x/ff/1c/61/ff1c61ff5b68f68fa59cb2013d3287f5--movie-theater-popcorn-top-apps.jpg",
+      "alt": "爆米花和电影票",
+      "url": "https://www.bradsdeals.com/",
+      "linkText": "去 Brad's Deals 看这个 deal →",
+      "was": "$78"
+    },
+    {
+      "site": "woot",
+      "siteName": "Woot!",
+      "title": "RTIC 双层保温罐 · 新用户码 HOWDY",
+      "price": "$2.24",
+      "store": "Woot!",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i5.walmartimages.com/asr/4184eeb1-e7e9-4396-a17d-7e4ab1250b5f.25ecb2ef0aa50dd5484903c2fe06d1ff.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
+      "alt": "RTIC 保温罐",
+      "url": "https://www.woot.com/",
+      "linkText": "去 Woot! 看这个 deal →",
+      "was": "$24"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Blink Mini 2K 摄像头 · 2 个装",
+      "price": "$20",
+      "store": "Best Buy",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://allegro.stati.pl/AllegroIMG/PRODUCENCI/AMAZON/Blink-Mini-Compact-1080p/a1-inteligentna-kamera-amazon-blink-mini-compact-1080p.jpg",
+      "alt": "Blink Mini 室内摄像头",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$80"
+    },
+    {
+      "site": "hip2save",
+      "siteName": "Hip2Save",
+      "title": "Kitsch 圣诞袜小礼物",
+      "price": "$2",
+      "store": "Kitsch 起",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://assets.benable.com/rec_object_photos/3541175/full_size/87022807c447e924a163",
+      "alt": "Kitsch 发饰小礼物",
+      "url": "https://hip2save.com/deals/kitsch/",
+      "linkText": "去 Hip2Save 看原帖 →",
+      "was": "$10"
+    },
+    {
+      "site": "dealnews",
+      "siteName": "DealNews",
+      "title": "Best Buy 乐高专场",
+      "price": "−44%",
+      "store": "Best Buy 最高降幅",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://m.media-amazon.com/images/I/91N48HBNN5L.jpg",
+      "alt": "乐高 Classic 大盒积木",
+      "url": "https://www.dealnews.com:443/?INTNAV=fNav:Home",
+      "linkText": "去 DealNews 看这个 deal →"
+    },
+    {
+      "site": "bens",
+      "siteName": "Ben's Bargains",
+      "title": "OHAYO Z1 夹式电脑音箱（带灯效）",
+      "price": "$17",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://s8.badu.bg/photos/597224/800x800_63e4f86ae6d1a.jpg",
+      "alt": "夹式电脑音箱",
+      "url": "https://bensbargains.com/",
+      "linkText": "去 Ben's Bargains 看这个 deal →",
+      "was": "$28"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Apple Pencil（USB-C）",
+      "price": "$49",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://futureworld.com.lk/wp-content/uploads/2025/10/MUWA3_AV1-min.jpeg",
+      "alt": "Apple Pencil 触控笔",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$79"
+    },
+    {
+      "site": "tech",
+      "siteName": "TechBargains",
+      "title": "Kamrui Pinova P2 迷你主机（12GB / 256GB）",
+      "price": "$339.99",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.sdelki.ru/proposal_photos/13552621/original.jpg",
+      "alt": "迷你台式电脑主机",
+      "url": "https://www.techbargains.com/",
+      "linkText": "去 TechBargains 看这个 deal →",
+      "was": "$489.99"
+    },
+    {
+      "site": "dealmoon",
+      "siteName": "Dealmoon",
+      "title": "CPB 光透妆前隔离霜 SPF25 · 码 DM20",
+      "price": "$47.99",
+      "store": "Jomashop",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://int.japanesetaste.com/cdn/shop/files/Cle-de-Peau-Beaute-Pore-Refining-Mattifying-Primer-SPF25-40g-1-2026-01-30T04_54_06.691Z.jpg?v=1769749273&width=320",
+      "alt": "CPB 妆前隔离霜",
+      "url": "https://www.dealmoon.com/",
+      "linkText": "去 Dealmoon 看这个 deal →",
+      "was": "$88"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Hisense 65 寸 U7 Mini-LED 4K 电视",
+      "price": "$706",
+      "store": "Amazon",
+      "thumbs": 109,
+      "posted": "2026-12-04",
+      "postedLabel": "12月4日发布",
+      "img": "https://cdn.cs.1worldsync.com/syndication/mediaserverredirect/4ec38bff69ee80ef89c1b0f5e48a9eb8/original.jpg",
+      "alt": "Hisense 电视",
+      "url": "https://slickdeals.net/f/20473353-hisense-65-u7-series-4k-uled-mini-led-smart-fire-tv-with-native-165hz-dolby-vision-iq-2026-705?attrsrc=Occasion%3ABanner%3ACyberWeek%7CFeed%3AID%3A690a80d40c95f15246719618%7CFeed%3ABlock%3A690a83c60d77f723f6b17058&src=blackfriday-bigsearchblock",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$925"
+    },
+    {
+      "site": "dealnews",
+      "siteName": "DealNews",
+      "title": "Google Nest Wifi Pro 6E 路由器",
+      "price": "$69.99",
+      "store": "Best Buy",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://ausdroid.net/wp-content/uploads/2024/01/PXL_20231027_091331061-scaled.jpg",
+      "alt": "Google Nest Wifi Pro 路由器",
+      "url": "https://www.dealnews.com:443/?INTNAV=fNav:Home",
+      "linkText": "去 DealNews 看这个 deal →",
+      "was": "$200"
+    },
+    {
+      "site": "brads",
+      "siteName": "Brad's Deals",
+      "title": "UA Waffle 长袖衫 · 码 EXTRA20",
+      "price": "$16.29",
+      "store": "Under Armour",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://img.shopstyle-cdn.com/sim/ec/3f/ec3f5bae27a191de0435dc720a8a968f_best/mens-ua-waffle-crew-long-sleeve.jpg",
+      "alt": "Under Armour 华夫格长袖衫",
+      "url": "https://www.bradsdeals.com/",
+      "linkText": "去 Brad's Deals 看这个 deal →",
+      "was": "$45"
+    },
+    {
+      "site": "woot",
+      "siteName": "Woot!",
+      "title": "Samsung Galaxy S25 Edge（解锁版）",
+      "price": "$550",
+      "store": "Woot!",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://media-play.pl/binaries/original/content/gallery/play/products/samsung/54943/te-ss-s9375-pl1-bu/1.png",
+      "alt": "Samsung Galaxy S25 Edge 手机",
+      "url": "https://www.woot.com/",
+      "linkText": "去 Woot! 看这个 deal →",
+      "was": "$1,100"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "65 寸 Samsung S90H 4K OLED 电视",
+      "price": "$1,199",
+      "store": "Greentoe",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://imagecontent.netonnet.com/n0e6ajgmrw5w/cd89245d-bae3-4f41-99c2-a1352b5a4b0b/b661a896bea6a50e9f9e999218f4279d/1321493.jpg?fm=webp&w=1920&q=50",
+      "alt": "Samsung OLED 电视",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$1,547"
+    },
+    {
+      "site": "hip2save",
+      "siteName": "Hip2Save",
+      "title": "Dunkin' 会员周五买饮料送甜甜圈",
+      "price": "免费",
+      "store": "Dunkin'",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.eatthis.com/wp-content/uploads/sites/4/2020/10/dunkin-donuts-coffee-cup-doughnut.jpg?quality=82&strip=all",
+      "alt": "Dunkin 咖啡和甜甜圈",
+      "url": "https://hip2save.com/",
+      "linkText": "去 Hip2Save 看这个 deal →"
+    },
+    {
+      "site": "dealmoon",
+      "siteName": "Dealmoon",
+      "title": "lululemon Groove 超高腰喇叭裤",
+      "price": "$59",
+      "store": "lululemon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://images.lululemon.com/is/image/lululemon/LW5HIST_0001_2",
+      "alt": "lululemon Groove 喇叭裤",
+      "url": "https://www.dealmoon.com/",
+      "linkText": "去 Dealmoon 看这个 deal →",
+      "was": "$118"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Bosch 14 件石工钻头套装",
+      "price": "$7.60",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.tooled-up.com/artwork/prodzoom/2607019324_bo_pl_u_a_1_951652.jpg",
+      "alt": "Bosch 钻头套装",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$29"
+    },
+    {
+      "site": "tech",
+      "siteName": "TechBargains",
+      "title": "Acer Aspire Lite 笔记本（Ryzen 7 / 512GB）",
+      "price": "$449",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://microless.com/cdn/products/8d3c220e375b03aa0c92e4d6f9ba7aba-hi.jpg",
+      "alt": "Acer Aspire 笔记本电脑",
+      "url": "https://www.techbargains.com/",
+      "linkText": "去 TechBargains 看这个 deal →",
+      "was": "$649"
+    },
+    {
+      "site": "dealnews",
+      "siteName": "DealNews",
+      "title": "Nike Free Metcon 7 训练鞋 · 码 GIFTS",
+      "price": "$56.23",
+      "store": "Nike",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i.pinimg.com/originals/22/73/a2/2273a24797c916f2de0eba2d7dca3b79.jpg",
+      "alt": "Nike 训练鞋",
+      "url": "https://www.dealnews.com:443/?INTNAV=fNav:Home",
+      "linkText": "去 DealNews 看这个 deal →",
+      "was": "$125"
+    },
+    {
+      "site": "bens",
+      "siteName": "Ben's Bargains",
+      "title": "iRobot Roomba 105 扫地机器人（带集尘座）",
+      "price": "$237",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://audioabattoir.s3.dualstack.eu-west-1.amazonaws.com/optimized/1X/1c1533a190780e5577169e996c0b849e7191a3ba_2_750x750.jpg",
+      "alt": "iRobot Roomba 扫地机器人",
+      "url": "https://bensbargains.com/",
+      "linkText": "去 Ben's Bargains 看这个 deal →"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Apple Watch SE 3 GPS 40mm",
+      "price": "$179",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://miro.medium.com/v2/resize:fit:1358/1*WViZNE-_cPwEC_9lr8Ft9w.jpeg",
+      "alt": "Apple Watch SE 智能手表",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$249"
+    },
+    {
+      "site": "brads",
+      "siteName": "Brad's Deals",
+      "title": "Calvin Klein 男士 Polo 衫",
+      "price": "$9.93",
+      "store": "Macy's",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://assets.myntassets.com/h_1440,q_95,w_1080/assets/images/27589088/2024/2/14/89de2dc2-c713-4d03-aed1-969c598395fc1707897642474CalvinKleinMenPoloCollarPocketsT-shirt1.jpg",
+      "alt": "Calvin Klein 男士 Polo 衫",
+      "url": "https://www.bradsdeals.com/",
+      "linkText": "去 Brad's Deals 看这个 deal →",
+      "was": "$95"
+    },
+    {
+      "site": "woot",
+      "siteName": "Woot!",
+      "title": "DJI Mini 5 Pro 无人机（带 RC 2 遥控器）",
+      "price": "$899",
+      "store": "Woot!",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://blog.bestbuy.ca/wp-content/uploads/2023/04/DJI-Mini-2-SE-top-696x408.jpg",
+      "alt": "DJI Mini 无人机",
+      "url": "https://www.woot.com/",
+      "linkText": "去 Woot! 看这个 deal →"
+    },
+    {
+      "site": "dealmoon",
+      "siteName": "Dealmoon",
+      "title": "Uniqlo 摇粒绒夹克",
+      "price": "$29.90",
+      "store": "Uniqlo",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://image.uniqlo.com/UQ/ST3/us/imagesgoods/469956/item/usgoods_31_469956_3x4.jpg?width=300",
+      "alt": "Uniqlo 摇粒绒夹克",
+      "url": "https://www.dealmoon.com/",
+      "linkText": "去 Dealmoon 看这个 deal →"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Hyper Tough 3 件套滚动工具箱 + 工具包",
+      "price": "$69",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i5.walmartimages.com/seo/Hyper-Tough-Hyper-Stack-Heavy-Duty-3-Piece-Modular-Rolling-Toolbox-System-Black_07e86ba7-25fa-46ba-a241-7c5b1158dbf1.85159727088f34ccf5540dca2e894587.png",
+      "alt": "Hyper Tough 滚动工具箱",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$115"
+    },
+    {
+      "site": "tech",
+      "siteName": "TechBargains",
+      "title": "iPad Pro 13 寸 M5（256GB）",
+      "price": "$1,084.05",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://eloutput.com/wp-content/uploads/2021/04/ipad-pro-xdr-teclado-blanco.jpg",
+      "alt": "Apple iPad Pro 平板",
+      "url": "https://www.techbargains.com/",
+      "linkText": "去 TechBargains 看这个 deal →",
+      "was": "$1,499"
+    },
+    {
+      "site": "dealnews",
+      "siteName": "DealNews",
+      "title": "Russell Athletic 男士运动夹克",
+      "price": "$7.86",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://m.media-amazon.com/images/I/91gGWJU0UAL._AC_UY1000_.jpg",
+      "alt": "Russell Athletic 男士夹克",
+      "url": "https://www.dealnews.com:443/?INTNAV=fNav:Home",
+      "linkText": "去 DealNews 看这个 deal →",
+      "was": "$52"
+    },
+    {
+      "site": "hip2save",
+      "siteName": "Hip2Save",
+      "title": "Colosseum 男士连帽衫 2 件装 · 码 HIP2SAVE",
+      "price": "$24.99",
+      "store": "SideDeal",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://dailysale.com/cdn/shop/products/2-pack-mens-fleece-pullover-hoodie-mens-clothing-blackcharcoal-s-dailysale-816108.jpg?v=1607132112",
+      "alt": "男士连帽衫两件装",
+      "url": "https://hip2save.com/deals/colosseum-hoodies/",
+      "linkText": "去 Hip2Save 看原帖 →",
+      "was": "$96"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "MacBook Air 13.6 寸 M5（32GB / 512GB）",
+      "price": "$1,499",
+      "store": "B&H",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://blog-cdn.el.olx.com.pk/wp-content/uploads/2023/01/06160550/Macbook-Air-O-1024x819.jpg",
+      "alt": "MacBook Air 笔记本电脑",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$1,699"
+    },
+    {
+      "site": "dealmoon",
+      "siteName": "Dealmoon",
+      "title": "OXO Good Grips 家禽剪",
+      "price": "$18.98",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://r.kelkoo.com/resize.php?width=1200&height=1200&image=http%3A%2F%2Fpimg.kelkoo.com%2F00719812019611%2F00719812019611-1754682328673-0.webp&sign=BAfEiko.cDwBQ9Mk.Waf1izmI4axX9.9pqy45WpRhGk-",
+      "alt": "OXO 厨房剪刀",
+      "url": "https://www.dealmoon.com/",
+      "linkText": "去 Dealmoon 看这个 deal →",
+      "was": "$28.60"
+    },
+    {
+      "site": "brads",
+      "siteName": "Brad's Deals",
+      "title": "Lazle 腕式血压计 · 码 BDFREE 免邮",
+      "price": "$10",
+      "store": "MorningSave",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://api.quickkart.com.au/thumbnail/UHJvZHVjdE1lZGlhOjI5Mjg4ODU=/4096/",
+      "alt": "腕式血压计",
+      "url": "https://www.bradsdeals.com/deals/blt6802dfacc9e9a7a7",
+      "linkText": "去 Brad's Deals 看原帖 →"
+    },
+    {
+      "site": "woot",
+      "siteName": "Woot!",
+      "title": "Samsung 27 寸 Odyssey G6 OLED 显示器",
+      "price": "$340",
+      "store": "Woot!",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.bhphotovideo.com/images/fb/samsung_dual_57_odyssey_neo_1949428.jpg",
+      "alt": "Samsung Odyssey 显示器",
+      "url": "https://www.woot.com/",
+      "linkText": "去 Woot! 看这个 deal →",
+      "was": "$800"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Starlink Mini（送一个月服务）",
+      "price": "$99",
+      "store": "Starlink",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://starlinkpanama.net/images/2025/09/15/02-starlink-mini.jpg",
+      "alt": "Starlink Mini 卫星天线",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$249"
+    },
+    {
+      "site": "tech",
+      "siteName": "TechBargains",
+      "title": "HP HyperX Omen 游戏本（RTX 5060 / 1TB）",
+      "price": "$1,199",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.notebookcheck.nl/uploads/tx_nbc2/HPOmen15t-ek__1__13.JPG",
+      "alt": "HP Omen 游戏笔记本",
+      "url": "https://www.techbargains.com/",
+      "linkText": "去 TechBargains 看这个 deal →",
+      "was": "$1,899"
+    },
+    {
+      "site": "dealnews",
+      "siteName": "DealNews",
+      "title": "HP OmniBook 3 17 寸笔记本（Core 5）",
+      "price": "$479.99",
+      "store": "Best Buy",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://media.office-partner.de/nxnprod/product-management/products/assets/n2008259984/product_image/HP_OmniBook_5_Flip_14_12.jpeg",
+      "alt": "HP OmniBook 笔记本电脑",
+      "url": "https://www.dealnews.com/products/HP/HP-Omni-Book-3-17-dg0005-dx-Core-5-320-17-3-Laptop/570088.html",
+      "linkText": "去 DealNews 看原帖 →",
+      "was": "$900"
+    },
+    {
+      "site": "hip2save",
+      "siteName": "Hip2Save",
+      "title": "Bath & Body Works 三芯蜡烛",
+      "price": "$9.95",
+      "store": "Bath & Body Works",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.bathandbodyworks.hk/dw/image/v2/BLFZ_PRD/on/demandware.static/-/Sites-bbw-master-catalog/default/dw6b587fe0/hires/28027112_3.jpg?sw=1000&sh=1000&sm=fit",
+      "alt": "Bath & Body Works 三芯蜡烛",
+      "url": "https://hip2save.com/deals/bath-and-body-works-candle-day/",
+      "linkText": "去 Hip2Save 看原帖 →",
+      "was": "$22.95"
+    },
+    {
+      "site": "dealmoon",
+      "siteName": "Dealmoon",
+      "title": "Scotch 隐形胶带 24 卷装",
+      "price": "$34.34",
+      "store": "Amazon",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.encuentrotodo.com.mx/web/image/product.product/104572/image_1024/%5BP3M-ADS-8104PKD%5D%20Cinta%20M%C3%A1gica%20Scotch%2019mm%20x%2012.7m%20con%20despachador%204%20piezas?unique=aeb890b",
+      "alt": "Scotch 隐形胶带",
+      "url": "https://www.dealmoon.com/",
+      "linkText": "去 Dealmoon 看这个 deal →",
+      "was": "$37.82"
+    },
+    {
+      "site": "bens",
+      "siteName": "Ben's Bargains",
+      "title": "节日储物箱（27 加仑）",
+      "price": "$13",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i5.walmartimages.com/seo/IRIS-20-Qt-Plastic-Storage-Bins-with-Lids-Pearl-Latching-Stackable-Totes_d9016334-8a74-4642-b8d7-6d84be475943.2612b837f97bf36b73778be347c7288c.jpeg",
+      "alt": "带盖塑料储物箱",
+      "url": "https://bensbargains.com/",
+      "linkText": "去 Ben's Bargains 看这个 deal →"
+    },
+    {
+      "site": "slickdeals",
+      "siteName": "Slickdeals",
+      "title": "Apple AirTag（第二代）",
+      "price": "$18",
+      "store": "Walmart",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://smartkoshk.com/cdn/shop/products/71JJueCRWJS._AC_SL1500_c98601cc-b355-406d-bad0-b0eb9ef55fe7.jpg?v=1722528112&width=810",
+      "alt": "Apple AirTag 追踪器",
+      "url": "https://slickdeals.net/browse/cyber/?attrsrc=Occasion:Banner:CyberWeek&src=occasion-banner-fp",
+      "linkText": "去 Slickdeals 看原帖 →",
+      "was": "$28"
+    },
+    {
+      "site": "brads",
+      "siteName": "Brad's Deals",
+      "title": "声波电动牙刷 2 支装 · 码 BDFREE 免邮",
+      "price": "$12",
+      "store": "SideDeal",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://www.buycosari.com/cdn/shop/files/HeroImage1_d7baef16-b8f2-46fa-9c0d-1490e9e7c557.png?v=1776422261&width=165",
+      "alt": "电动牙刷",
+      "url": "https://www.bradsdeals.com/",
+      "linkText": "去 Brad's Deals 看这个 deal →",
+      "was": "$70"
+    },
+    {
+      "site": "woot",
+      "siteName": "Woot!",
+      "title": "Amazon Essentials 男士抓绒工装运动裤",
+      "price": "$8.99",
+      "store": "Woot!",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i.ebayimg.com/images/g/AYkAAOSw9ftiBLEr/s-l960.png",
+      "alt": "男士抓绒运动裤",
+      "url": "https://www.woot.com/",
+      "linkText": "去 Woot! 看这个 deal →",
+      "was": "$25"
+    },
+    {
+      "site": "woot",
+      "siteName": "Woot!",
+      "title": "JanSport 双肩包 · 码 JETSET",
+      "price": "$1.99",
+      "store": "Woot!",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://i.pinimg.com/originals/71/0e/60/710e60a6146d14392b37bc3246fec339.png",
+      "alt": "JanSport 双肩包",
+      "url": "https://www.woot.com/",
+      "linkText": "去 Woot! 看这个 deal →"
+    },
+    {
+      "site": "hip2save",
+      "siteName": "Hip2Save",
+      "title": "7 Brew 四杯中杯饮料（12 月 9 日 Fill-a-Tray）",
+      "price": "$17",
+      "store": "7 Brew",
+      "thumbs": null,
+      "posted": "2026-12-09",
+      "postedLabel": "12月9日收录",
+      "img": "https://a.mktgcdn.com/p/McRV4hViFTNlAWQKNjASFBePhNokdwmkBJWhNPlwqjc/1998x2000.jpg",
+      "alt": "7 Brew 冰咖啡饮料",
+      "url": "https://hip2save.com/deals/7brew/",
+      "linkText": "去 Hip2Save 看原帖 →"
+    }
+  ]
+}
+    </script>
+    <script>
+      (function () {
+        // Refresh button: reload to show the latest saved version
+        var refreshBtn = document.getElementById('refresh-btn');
+        refreshBtn.addEventListener('click', function () {
+          refreshBtn.textContent = '↻ 刷新中…';
+          window.location.reload();
+        });
+
+        // Copy promo code
+        var btn = document.getElementById('copy-btn');
+        var code = document.getElementById('promo-code');
+        btn.addEventListener('click', function () {
+          var text = code.textContent.trim();
+          function done() {
+            btn.textContent = '已复制 ✓';
+            btn.classList.add('done');
+            setTimeout(function () {
+              btn.textContent = '复制';
+              btn.classList.remove('done');
+            }, 2000);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var range = document.createRange();
+            range.selectNodeContents(code);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            try { document.execCommand('copy'); done(); } catch (e) {}
+            sel.removeAllRanges();
+          }
+        });
+
+        // Copy Muse invite code
+        var inviteBtn = document.getElementById('copy-invite-btn');
+        var inviteCode = document.getElementById('invite-code');
+        if (inviteBtn && inviteCode) {
+          inviteBtn.addEventListener('click', function () {
+            var text = inviteCode.textContent.trim();
+            function doneInvite() {
+              inviteBtn.textContent = '已复制 ✓';
+              inviteBtn.classList.add('done');
+              setTimeout(function () {
+                inviteBtn.textContent = '复制邀请码';
+                inviteBtn.classList.remove('done');
+              }, 2000);
+            }
+            function fallbackInvite() {
+              var range = document.createRange();
+              range.selectNodeContents(inviteCode);
+              var sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(range);
+              try { document.execCommand('copy'); doneInvite(); } catch (e) {}
+              sel.removeAllRanges();
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(doneInvite, function () { fallbackInvite(); });
+            } else { fallbackInvite(); }
+          });
+        }
+
+        // Sidebar site filter for the combined deal list
+        var state = { site: 'all', sort: 'best', view: 'card' };
+        var siteNames = {
+          all: '全部网站', slickdeals: 'Slickdeals', dealmoon: 'Dealmoon', dealnews: 'DealNews',
+          bens: "Ben's Bargains", brads: "Brad's Deals", tech: 'TechBargains', woot: 'Woot!', hip2save: 'Hip2Save'
+        };
+        // Deal cards are rendered from the JSON data store (#deals-data,
+        // the same records kept in data:application/json;base64,ewogICJ1cGRhdGVkIjogIjIwMjYtMTItMDlUMTE6MjI6MDAtMDg6MDAiLAogICJ1cGRhdGVkTGFiZWwiOiAiMjAyNiDlubQgMTIg5pyIIDkg5pel5LiK5Y2IIDExOjIyIiwKICAiZGVhbHMiOiBbCiAgICB7CiAgICAgICJzaXRlIjogInNsaWNrZGVhbHMiLAogICAgICAic2l0ZU5hbWUiOiAiU2xpY2tkZWFscyIsCiAgICAgICJ0aXRsZSI6ICI5TCBIT1RPUiDkv53muKnljYjppJDljIXvvIjpu5HoibLvvInCtyDnoIEgMjZERUM1MEZGIiwKICAgICAgInByaWNlIjogIiQ1LjAwIiwKICAgICAgInN0b3JlIjogIkFtYXpvbiIsCiAgICAgICJ0aHVtYnMiOiAxMTIsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wMyIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDPml6Xlj5HluIMiLAogICAgICAiaW1nIjogImh0dHBzOi8vaTUud2FsbWFydGltYWdlcy5jb20vc2VvL0hPVE9SLUluc3VsYXRlZC1MdW5jaC1Cb3gtZm9yLU1lbi1hbmQtV29tZW5fZmFiNmNlMDktMWY5ZS00ZDhlLWE2MWUtYjQzOTUxMGY4Y2RiLjIzYmNkNTc4MWQyYzc1MDNjYWMxYTU2ZmNhZTU4ZDcwLmpwZWciLAogICAgICAiYWx0IjogIkhPVE9SIOm7keiJsuS/nea4qeWNiOmkkOWMhSIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9zbGlja2RlYWxzLm5ldC9mLzIwNDY4NzMwLTlsLWhvdG9yLWluc3VsYXRlZC1sdW5jaC1iYWctYmxhY2stNC05OS1mcmVlLXNoaXBwaW5nLXctcHJpbWUtb3Itb24tMzUiLAogICAgICAibGlua1RleHQiOiAi5Y67IFNsaWNrZGVhbHMg55yL5Y6f5biWIOKGkiIsCiAgICAgICJ3YXMiOiAiJDEzIgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAic2xpY2tkZWFscyIsCiAgICAgICJzaXRlTmFtZSI6ICJTbGlja2RlYWxzIiwKICAgICAgInRpdGxlIjogIkFwcGxlIFdhdGNoIFNlcmllcyAxMiDmmbrog73miYvooagiLAogICAgICAicHJpY2UiOiAiJDI5OSIsCiAgICAgICJzdG9yZSI6ICJCZXN0IEJ1eSDotbciLAogICAgICAidGh1bWJzIjogMjU0LAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDYiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg25pel5Y+R5biDIiwKICAgICAgImltZyI6ICJodHRwczovL2Nkbi5zaG9waWZ5LmNvbS9zL2ZpbGVzLzEvMDYzMC8xNzI4Lzc4NDEvcHJvZHVjdHMvMV8xNjExZmY2Yy03YjI3LTQ2MjYtYWRmMy03NTFkNTU5MmE4YzkuanBnP3Y9MTcwNTk5MTU5NSIsCiAgICAgICJhbHQiOiAiQXBwbGUgV2F0Y2gg5pm66IO95omL6KGoIiwKICAgICAgInVybCI6ICJodHRwczovL3NsaWNrZGVhbHMubmV0L2YvMjA0ODg1NjktYXBwbGUtd2F0Y2gtc2VyaWVzLTEyLTQybW0tdGl0YW5pdW0tY2FzZS1mcm9tLTU5OS00Mm1tLWFsdW1pbml1bS1jYXNlLXctbWlsYW5lc2UtbG9vcC1mcm9tLTM0OS1tb3JlLWJlc3QtYnV5P2F0dHJzcmM9T2NjYXNpb24lM0FCYW5uZXIlM0FDeWJlcldlZWslN0NGZWVkJTNBSUQlM0E2OTBhODBkNDBjOTVmMTUyNDY3MTk2MTglN0NGZWVkJTNBQmxvY2slM0E2OTBhODNjNjBkNzdmNzIzZjZiMTcwNTgmc3JjPWJsYWNrZnJpZGF5LWJpZ3NlYXJjaGJsb2NrIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBTbGlja2RlYWxzIOeci+WOn+W4liDihpIiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJ0ZWNoIiwKICAgICAgInNpdGVOYW1lIjogIlRlY2hCYXJnYWlucyIsCiAgICAgICJ0aXRsZSI6ICJMZW5vdm8gVjE0IOeslOiusOacrO+8iGk3IC8gMTZHQiAvIDFUQu+8iSIsCiAgICAgICJwcmljZSI6ICIkNjI5IiwKICAgICAgInN0b3JlIjogIldhbG1hcnQiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9rbGcuZ2Uvd3AtY29udGVudC91cGxvYWRzLzIwMjQvMDkvODNEUjAwNURSSy0yLTcwMHg1MDAuanBnIiwKICAgICAgImFsdCI6ICJMZW5vdm8g56yU6K6w5pys55S16ISRIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy50ZWNoYmFyZ2FpbnMuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgVGVjaEJhcmdhaW5zIOeci+i/meS4qiBkZWFsIOKGkiIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImRlYWxuZXdzIiwKICAgICAgInNpdGVOYW1lIjogIkRlYWxOZXdzIiwKICAgICAgInRpdGxlIjogIkdyZWVud29ya3MgMTkwMCBQU0kg55S15Yqo6auY5Y6L5riF5rSX5py6IiwKICAgICAgInByaWNlIjogIiQxMDkiLAogICAgICAic3RvcmUiOiAiTG93ZSdzIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vd3d3LmdyZWVud29ya3N0b29scy5jb20vY2RuL3Nob3AvZmlsZXMvNTEyMTAwMl8xLmpwZz92PTE3MjQzMDk3NDkiLAogICAgICAiYWx0IjogIkdyZWVud29ya3Mg6auY5Y6L5riF5rSX5py6IiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy5kZWFsbmV3cy5jb206NDQzLz9JTlROQVY9Zk5hdjpIb21lIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBEZWFsTmV3cyDnnIvov5nkuKogZGVhbCDihpIiLAogICAgICAid2FzIjogIiQxNzkiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJkZWFsbW9vbiIsCiAgICAgICJzaXRlTmFtZSI6ICJEZWFsbW9vbiIsCiAgICAgICJ0aXRsZSI6ICJUaWRlIOaxsOa4jea0l+iho+eQgyAxMTIg6aKXIMK3IDQg55uS6KOFIiwKICAgICAgInByaWNlIjogIiQ1Ny40MCIsCiAgICAgICJzdG9yZSI6ICI0IOebkuS7tyIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovLzI1NDA2Y2M4OTcxMmY2ZjI2NzUwN2JkZmRhOGQ0ZjAyLnMzLnVzLWVhc3QtMi5hbWF6b25hd3MuY29tL2ltYWdlcy8xNTQ0OTk1MDA1XzkxQmY4dlo2ekdMLmpwZyIsCiAgICAgICJhbHQiOiAiVGlkZSDmsbDmuI3mtJfooaPnkIMiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmRlYWxtb29uLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IERlYWxtb29uIOeci+i/meS4qiBkZWFsIOKGkiIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogInNsaWNrZGVhbHMiLAogICAgICAic2l0ZU5hbWUiOiAiU2xpY2tkZWFscyIsCiAgICAgICJ0aXRsZSI6ICJWSVpJTyA1LjEg5aOw6Zy477yIRG9sYnkgQXRtb3MgKyDml6Dnur/kvY7pn7Pngq7vvIkiLAogICAgICAicHJpY2UiOiAiJDk5IiwKICAgICAgInN0b3JlIjogIldhbG1hcnQiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9tLm1lZGlhLWFtYXpvbi5jb20vaW1hZ2VzL0kvNDFTVGpNSm1kK0wuX0FDX1NYNjc5Xy5qcGciLAogICAgICAiYWx0IjogIlZJWklPIDUuMSDlo7DpnLjpn7PnrrEiLAogICAgICAidXJsIjogImh0dHBzOi8vc2xpY2tkZWFscy5uZXQvYnJvd3NlL2N5YmVyLz9hdHRyc3JjPU9jY2FzaW9uOkJhbm5lcjpDeWJlcldlZWsmc3JjPW9jY2FzaW9uLWJhbm5lci1mcCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgU2xpY2tkZWFscyDnnIvljp/luJYg4oaSIiwKICAgICAgIndhcyI6ICIkMTk4IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAiYnJhZHMiLAogICAgICAic2l0ZU5hbWUiOiAiQnJhZCdzIERlYWxzIiwKICAgICAgInRpdGxlIjogIkFNQyDkuKTlvKDnlLXlvbHnpaggKyDniIbnsbPoirEgwrcg56CBIEJSQURTQkY3MCIsCiAgICAgICJwcmljZSI6ICIkMjMuNDAiLAogICAgICAic3RvcmUiOiAiQU1DIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vaS5waW5pbWcuY29tLzczNngvZmYvMWMvNjEvZmYxYzYxZmY1YjY4ZjY4ZmE1OWNiMjAxM2QzMjg3ZjUtLW1vdmllLXRoZWF0ZXItcG9wY29ybi10b3AtYXBwcy5qcGciLAogICAgICAiYWx0IjogIueIhuexs+iKseWSjOeUteW9seelqCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cuYnJhZHNkZWFscy5jb20vIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBCcmFkJ3MgRGVhbHMg55yL6L+Z5LiqIGRlYWwg4oaSIiwKICAgICAgIndhcyI6ICIkNzgiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJ3b290IiwKICAgICAgInNpdGVOYW1lIjogIldvb3QhIiwKICAgICAgInRpdGxlIjogIlJUSUMg5Y+M5bGC5L+d5rip572QIMK3IOaWsOeUqOaIt+eggSBIT1dEWSIsCiAgICAgICJwcmljZSI6ICIkMi4yNCIsCiAgICAgICJzdG9yZSI6ICJXb290ISIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2k1LndhbG1hcnRpbWFnZXMuY29tL2Fzci80MTg0ZWViMS1lN2U5LTQzOTYtYTE3ZC03ZTRhYjEyNTBiNWYuMjVlY2IyZWYwYWE1MGRkNTQ4NDkwM2MyZmUwNmQxZmYuanBlZz9vZG5IZWlnaHQ9NzY4Jm9kbldpZHRoPTc2OCZvZG5CZz1GRkZGRkYiLAogICAgICAiYWx0IjogIlJUSUMg5L+d5rip572QIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy53b290LmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IFdvb3QhIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDI0IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAic2xpY2tkZWFscyIsCiAgICAgICJzaXRlTmFtZSI6ICJTbGlja2RlYWxzIiwKICAgICAgInRpdGxlIjogIkJsaW5rIE1pbmkgMksg5pGE5YOP5aS0IMK3IDIg5Liq6KOFIiwKICAgICAgInByaWNlIjogIiQyMCIsCiAgICAgICJzdG9yZSI6ICJCZXN0IEJ1eSIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2FsbGVncm8uc3RhdGkucGwvQWxsZWdyb0lNRy9QUk9EVUNFTkNJL0FNQVpPTi9CbGluay1NaW5pLUNvbXBhY3QtMTA4MHAvYTEtaW50ZWxpZ2VudG5hLWthbWVyYS1hbWF6b24tYmxpbmstbWluaS1jb21wYWN0LTEwODBwLmpwZyIsCiAgICAgICJhbHQiOiAiQmxpbmsgTWluaSDlrqTlhoXmkYTlg4/lpLQiLAogICAgICAidXJsIjogImh0dHBzOi8vc2xpY2tkZWFscy5uZXQvYnJvd3NlL2N5YmVyLz9hdHRyc3JjPU9jY2FzaW9uOkJhbm5lcjpDeWJlcldlZWsmc3JjPW9jY2FzaW9uLWJhbm5lci1mcCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgU2xpY2tkZWFscyDnnIvljp/luJYg4oaSIiwKICAgICAgIndhcyI6ICIkODAiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJoaXAyc2F2ZSIsCiAgICAgICJzaXRlTmFtZSI6ICJIaXAyU2F2ZSIsCiAgICAgICJ0aXRsZSI6ICJLaXRzY2gg5Zyj6K+e6KKc5bCP56S854mpIiwKICAgICAgInByaWNlIjogIiQyIiwKICAgICAgInN0b3JlIjogIktpdHNjaCDotbciLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9hc3NldHMuYmVuYWJsZS5jb20vcmVjX29iamVjdF9waG90b3MvMzU0MTE3NS9mdWxsX3NpemUvODcwMjI4MDdjNDQ3ZTkyNGExNjMiLAogICAgICAiYWx0IjogIktpdHNjaCDlj5HppbDlsI/npLzniakiLAogICAgICAidXJsIjogImh0dHBzOi8vaGlwMnNhdmUuY29tL2RlYWxzL2tpdHNjaC8iLAogICAgICAibGlua1RleHQiOiAi5Y67IEhpcDJTYXZlIOeci+WOn+W4liDihpIiLAogICAgICAid2FzIjogIiQxMCIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImRlYWxuZXdzIiwKICAgICAgInNpdGVOYW1lIjogIkRlYWxOZXdzIiwKICAgICAgInRpdGxlIjogIkJlc3QgQnV5IOS5kOmrmOS4k+WcuiIsCiAgICAgICJwcmljZSI6ICLiiJI0NCUiLAogICAgICAic3RvcmUiOiAiQmVzdCBCdXkg5pyA6auY6ZmN5bmFIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vbS5tZWRpYS1hbWF6b24uY29tL2ltYWdlcy9JLzkxTjQ4SEJOTjVMLmpwZyIsCiAgICAgICJhbHQiOiAi5LmQ6auYIENsYXNzaWMg5aSn55uS56ev5pyoIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy5kZWFsbmV3cy5jb206NDQzLz9JTlROQVY9Zk5hdjpIb21lIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBEZWFsTmV3cyDnnIvov5nkuKogZGVhbCDihpIiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJiZW5zIiwKICAgICAgInNpdGVOYW1lIjogIkJlbidzIEJhcmdhaW5zIiwKICAgICAgInRpdGxlIjogIk9IQVlPIFoxIOWkueW8j+eUteiEkemfs+euse+8iOW4pueBr+aViO+8iSIsCiAgICAgICJwcmljZSI6ICIkMTciLAogICAgICAic3RvcmUiOiAiQW1hem9uIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vczguYmFkdS5iZy9waG90b3MvNTk3MjI0LzgwMHg4MDBfNjNlNGY4NmFlNmQxYS5qcGciLAogICAgICAiYWx0IjogIuWkueW8j+eUteiEkemfs+eusSIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9iZW5zYmFyZ2FpbnMuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgQmVuJ3MgQmFyZ2FpbnMg55yL6L+Z5LiqIGRlYWwg4oaSIiwKICAgICAgIndhcyI6ICIkMjgiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJzbGlja2RlYWxzIiwKICAgICAgInNpdGVOYW1lIjogIlNsaWNrZGVhbHMiLAogICAgICAidGl0bGUiOiAiQXBwbGUgUGVuY2ls77yIVVNCLUPvvIkiLAogICAgICAicHJpY2UiOiAiJDQ5IiwKICAgICAgInN0b3JlIjogIldhbG1hcnQiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9mdXR1cmV3b3JsZC5jb20ubGsvd3AtY29udGVudC91cGxvYWRzLzIwMjUvMTAvTVVXQTNfQVYxLW1pbi5qcGVnIiwKICAgICAgImFsdCI6ICJBcHBsZSBQZW5jaWwg6Kem5o6n56yUIiwKICAgICAgInVybCI6ICJodHRwczovL3NsaWNrZGVhbHMubmV0L2Jyb3dzZS9jeWJlci8/YXR0cnNyYz1PY2Nhc2lvbjpCYW5uZXI6Q3liZXJXZWVrJnNyYz1vY2Nhc2lvbi1iYW5uZXItZnAiLAogICAgICAibGlua1RleHQiOiAi5Y67IFNsaWNrZGVhbHMg55yL5Y6f5biWIOKGkiIsCiAgICAgICJ3YXMiOiAiJDc5IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAidGVjaCIsCiAgICAgICJzaXRlTmFtZSI6ICJUZWNoQmFyZ2FpbnMiLAogICAgICAidGl0bGUiOiAiS2FtcnVpIFBpbm92YSBQMiDov7fkvaDkuLvmnLrvvIgxMkdCIC8gMjU2R0LvvIkiLAogICAgICAicHJpY2UiOiAiJDMzOS45OSIsCiAgICAgICJzdG9yZSI6ICJBbWF6b24iLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly93d3cuc2RlbGtpLnJ1L3Byb3Bvc2FsX3Bob3Rvcy8xMzU1MjYyMS9vcmlnaW5hbC5qcGciLAogICAgICAiYWx0IjogIui/t+S9oOWPsOW8j+eUteiEkeS4u+acuiIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cudGVjaGJhcmdhaW5zLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IFRlY2hCYXJnYWlucyDnnIvov5nkuKogZGVhbCDihpIiLAogICAgICAid2FzIjogIiQ0ODkuOTkiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJkZWFsbW9vbiIsCiAgICAgICJzaXRlTmFtZSI6ICJEZWFsbW9vbiIsCiAgICAgICJ0aXRsZSI6ICJDUEIg5YWJ6YCP5aaG5YmN6ZqU56a76ZycIFNQRjI1IMK3IOeggSBETTIwIiwKICAgICAgInByaWNlIjogIiQ0Ny45OSIsCiAgICAgICJzdG9yZSI6ICJKb21hc2hvcCIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2ludC5qYXBhbmVzZXRhc3RlLmNvbS9jZG4vc2hvcC9maWxlcy9DbGUtZGUtUGVhdS1CZWF1dGUtUG9yZS1SZWZpbmluZy1NYXR0aWZ5aW5nLVByaW1lci1TUEYyNS00MGctMS0yMDI2LTAxLTMwVDA0XzU0XzA2LjY5MVouanBnP3Y9MTc2OTc0OTI3MyZ3aWR0aD0zMjAiLAogICAgICAiYWx0IjogIkNQQiDlpobliY3pmpTnprvpnJwiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmRlYWxtb29uLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IERlYWxtb29uIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDg4IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAic2xpY2tkZWFscyIsCiAgICAgICJzaXRlTmFtZSI6ICJTbGlja2RlYWxzIiwKICAgICAgInRpdGxlIjogIkhpc2Vuc2UgNjUg5a+4IFU3IE1pbmktTEVEIDRLIOeUteinhiIsCiAgICAgICJwcmljZSI6ICIkNzA2IiwKICAgICAgInN0b3JlIjogIkFtYXpvbiIsCiAgICAgICJ0aHVtYnMiOiAxMDksCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wNCIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDTml6Xlj5HluIMiLAogICAgICAiaW1nIjogImh0dHBzOi8vY2RuLmNzLjF3b3JsZHN5bmMuY29tL3N5bmRpY2F0aW9uL21lZGlhc2VydmVycmVkaXJlY3QvNGVjMzhiZmY2OWVlODBlZjg5YzFiMGY1ZTQ4YTllYjgvb3JpZ2luYWwuanBnIiwKICAgICAgImFsdCI6ICJIaXNlbnNlIOeUteinhiIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9zbGlja2RlYWxzLm5ldC9mLzIwNDczMzUzLWhpc2Vuc2UtNjUtdTctc2VyaWVzLTRrLXVsZWQtbWluaS1sZWQtc21hcnQtZmlyZS10di13aXRoLW5hdGl2ZS0xNjVoei1kb2xieS12aXNpb24taXEtMjAyNi03MDU/YXR0cnNyYz1PY2Nhc2lvbiUzQUJhbm5lciUzQUN5YmVyV2VlayU3Q0ZlZWQlM0FJRCUzQTY5MGE4MGQ0MGM5NWYxNTI0NjcxOTYxOCU3Q0ZlZWQlM0FCbG9jayUzQTY5MGE4M2M2MGQ3N2Y3MjNmNmIxNzA1OCZzcmM9YmxhY2tmcmlkYXktYmlnc2VhcmNoYmxvY2siLAogICAgICAibGlua1RleHQiOiAi5Y67IFNsaWNrZGVhbHMg55yL5Y6f5biWIOKGkiIsCiAgICAgICJ3YXMiOiAiJDkyNSIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImRlYWxuZXdzIiwKICAgICAgInNpdGVOYW1lIjogIkRlYWxOZXdzIiwKICAgICAgInRpdGxlIjogIkdvb2dsZSBOZXN0IFdpZmkgUHJvIDZFIOi3r+eUseWZqCIsCiAgICAgICJwcmljZSI6ICIkNjkuOTkiLAogICAgICAic3RvcmUiOiAiQmVzdCBCdXkiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9hdXNkcm9pZC5uZXQvd3AtY29udGVudC91cGxvYWRzLzIwMjQvMDEvUFhMXzIwMjMxMDI3XzA5MTMzMTA2MS1zY2FsZWQuanBnIiwKICAgICAgImFsdCI6ICJHb29nbGUgTmVzdCBXaWZpIFBybyDot6/nlLHlmagiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmRlYWxuZXdzLmNvbTo0NDMvP0lOVE5BVj1mTmF2OkhvbWUiLAogICAgICAibGlua1RleHQiOiAi5Y67IERlYWxOZXdzIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDIwMCIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImJyYWRzIiwKICAgICAgInNpdGVOYW1lIjogIkJyYWQncyBEZWFscyIsCiAgICAgICJ0aXRsZSI6ICJVQSBXYWZmbGUg6ZW/6KKW6KGrIMK3IOeggSBFWFRSQTIwIiwKICAgICAgInByaWNlIjogIiQxNi4yOSIsCiAgICAgICJzdG9yZSI6ICJVbmRlciBBcm1vdXIiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9pbWcuc2hvcHN0eWxlLWNkbi5jb20vc2ltL2VjLzNmL2VjM2Y1YmFlMjdhMTkxZGUwNDM1ZGM3MjBhOGE5NjhmX2Jlc3QvbWVucy11YS13YWZmbGUtY3Jldy1sb25nLXNsZWV2ZS5qcGciLAogICAgICAiYWx0IjogIlVuZGVyIEFybW91ciDljY7lpKvmoLzplb/oopbooasiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmJyYWRzZGVhbHMuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgQnJhZCdzIERlYWxzIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDQ1IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAid29vdCIsCiAgICAgICJzaXRlTmFtZSI6ICJXb290ISIsCiAgICAgICJ0aXRsZSI6ICJTYW1zdW5nIEdhbGF4eSBTMjUgRWRnZe+8iOino+mUgeeJiO+8iSIsCiAgICAgICJwcmljZSI6ICIkNTUwIiwKICAgICAgInN0b3JlIjogIldvb3QhIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vbWVkaWEtcGxheS5wbC9iaW5hcmllcy9vcmlnaW5hbC9jb250ZW50L2dhbGxlcnkvcGxheS9wcm9kdWN0cy9zYW1zdW5nLzU0OTQzL3RlLXNzLXM5Mzc1LXBsMS1idS8xLnBuZyIsCiAgICAgICJhbHQiOiAiU2Ftc3VuZyBHYWxheHkgUzI1IEVkZ2Ug5omL5py6IiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy53b290LmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IFdvb3QhIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDEsMTAwIgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAic2xpY2tkZWFscyIsCiAgICAgICJzaXRlTmFtZSI6ICJTbGlja2RlYWxzIiwKICAgICAgInRpdGxlIjogIjY1IOWvuCBTYW1zdW5nIFM5MEggNEsgT0xFRCDnlLXop4YiLAogICAgICAicHJpY2UiOiAiJDEsMTk5IiwKICAgICAgInN0b3JlIjogIkdyZWVudG9lIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vaW1hZ2Vjb250ZW50Lm5ldG9ubmV0LmNvbS9uMGU2YWpnbXJ3NXcvY2Q4OTI0NWQtYmFlMy00ZjQxLTk5YzItYTEzNTJiNWE0YjBiL2I2NjFhODk2YmVhNmE1MGU5ZjllOTk5MjE4ZjQyNzlkLzEzMjE0OTMuanBnP2ZtPXdlYnAmdz0xOTIwJnE9NTAiLAogICAgICAiYWx0IjogIlNhbXN1bmcgT0xFRCDnlLXop4YiLAogICAgICAidXJsIjogImh0dHBzOi8vc2xpY2tkZWFscy5uZXQvYnJvd3NlL2N5YmVyLz9hdHRyc3JjPU9jY2FzaW9uOkJhbm5lcjpDeWJlcldlZWsmc3JjPW9jY2FzaW9uLWJhbm5lci1mcCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgU2xpY2tkZWFscyDnnIvljp/luJYg4oaSIiwKICAgICAgIndhcyI6ICIkMSw1NDciCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJoaXAyc2F2ZSIsCiAgICAgICJzaXRlTmFtZSI6ICJIaXAyU2F2ZSIsCiAgICAgICJ0aXRsZSI6ICJEdW5raW4nIOS8muWRmOWRqOS6lOS5sOmlruaWmemAgeeUnOeUnOWciCIsCiAgICAgICJwcmljZSI6ICLlhY3otLkiLAogICAgICAic3RvcmUiOiAiRHVua2luJyIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL3d3dy5lYXR0aGlzLmNvbS93cC1jb250ZW50L3VwbG9hZHMvc2l0ZXMvNC8yMDIwLzEwL2R1bmtpbi1kb251dHMtY29mZmVlLWN1cC1kb3VnaG51dC5qcGc/cXVhbGl0eT04MiZzdHJpcD1hbGwiLAogICAgICAiYWx0IjogIkR1bmtpbiDlkpbllaHlkoznlJznlJzlnIgiLAogICAgICAidXJsIjogImh0dHBzOi8vaGlwMnNhdmUuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgSGlwMlNhdmUg55yL6L+Z5LiqIGRlYWwg4oaSIgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAiZGVhbG1vb24iLAogICAgICAic2l0ZU5hbWUiOiAiRGVhbG1vb24iLAogICAgICAidGl0bGUiOiAibHVsdWxlbW9uIEdyb292ZSDotoXpq5johbDlloflj63oo6QiLAogICAgICAicHJpY2UiOiAiJDU5IiwKICAgICAgInN0b3JlIjogImx1bHVsZW1vbiIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2ltYWdlcy5sdWx1bGVtb24uY29tL2lzL2ltYWdlL2x1bHVsZW1vbi9MVzVISVNUXzAwMDFfMiIsCiAgICAgICJhbHQiOiAibHVsdWxlbW9uIEdyb292ZSDlloflj63oo6QiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmRlYWxtb29uLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IERlYWxtb29uIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDExOCIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogInNsaWNrZGVhbHMiLAogICAgICAic2l0ZU5hbWUiOiAiU2xpY2tkZWFscyIsCiAgICAgICJ0aXRsZSI6ICJCb3NjaCAxNCDku7bnn7Plt6XpkrvlpLTlpZfoo4UiLAogICAgICAicHJpY2UiOiAiJDcuNjAiLAogICAgICAic3RvcmUiOiAiQW1hem9uIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vd3d3LnRvb2xlZC11cC5jb20vYXJ0d29yay9wcm9kem9vbS8yNjA3MDE5MzI0X2JvX3BsX3VfYV8xXzk1MTY1Mi5qcGciLAogICAgICAiYWx0IjogIkJvc2NoIOmSu+WktOWll+ijhSIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9zbGlja2RlYWxzLm5ldC9icm93c2UvY3liZXIvP2F0dHJzcmM9T2NjYXNpb246QmFubmVyOkN5YmVyV2VlayZzcmM9b2NjYXNpb24tYmFubmVyLWZwIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBTbGlja2RlYWxzIOeci+WOn+W4liDihpIiLAogICAgICAid2FzIjogIiQyOSIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogInRlY2giLAogICAgICAic2l0ZU5hbWUiOiAiVGVjaEJhcmdhaW5zIiwKICAgICAgInRpdGxlIjogIkFjZXIgQXNwaXJlIExpdGUg56yU6K6w5pys77yIUnl6ZW4gNyAvIDUxMkdC77yJIiwKICAgICAgInByaWNlIjogIiQ0NDkiLAogICAgICAic3RvcmUiOiAiV2FsbWFydCIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL21pY3JvbGVzcy5jb20vY2RuL3Byb2R1Y3RzLzhkM2MyMjBlMzc1YjAzYWEwYzkyZTRkNmY5YmE3YWJhLWhpLmpwZyIsCiAgICAgICJhbHQiOiAiQWNlciBBc3BpcmUg56yU6K6w5pys55S16ISRIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy50ZWNoYmFyZ2FpbnMuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgVGVjaEJhcmdhaW5zIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDY0OSIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImRlYWxuZXdzIiwKICAgICAgInNpdGVOYW1lIjogIkRlYWxOZXdzIiwKICAgICAgInRpdGxlIjogIk5pa2UgRnJlZSBNZXRjb24gNyDorq3nu4Ppnosgwrcg56CBIEdJRlRTIiwKICAgICAgInByaWNlIjogIiQ1Ni4yMyIsCiAgICAgICJzdG9yZSI6ICJOaWtlIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vaS5waW5pbWcuY29tL29yaWdpbmFscy8yMi83My9hMi8yMjczYTI0Nzk3YzkxNmYyZGUwZWJhMmQ3ZGNhM2I3OS5qcGciLAogICAgICAiYWx0IjogIk5pa2Ug6K6t57uD6Z6LIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy5kZWFsbmV3cy5jb206NDQzLz9JTlROQVY9Zk5hdjpIb21lIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBEZWFsTmV3cyDnnIvov5nkuKogZGVhbCDihpIiLAogICAgICAid2FzIjogIiQxMjUiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJiZW5zIiwKICAgICAgInNpdGVOYW1lIjogIkJlbidzIEJhcmdhaW5zIiwKICAgICAgInRpdGxlIjogImlSb2JvdCBSb29tYmEgMTA1IOaJq+WcsOacuuWZqOS6uu+8iOW4pumbhuWwmOW6p++8iSIsCiAgICAgICJwcmljZSI6ICIkMjM3IiwKICAgICAgInN0b3JlIjogIkFtYXpvbiIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2F1ZGlvYWJhdHRvaXIuczMuZHVhbHN0YWNrLmV1LXdlc3QtMS5hbWF6b25hd3MuY29tL29wdGltaXplZC8xWC8xYzE1MzNhMTkwNzgwZTU1NzcxNjllOTk2YzBiODQ5ZTcxOTFhM2JhXzJfNzUweDc1MC5qcGciLAogICAgICAiYWx0IjogImlSb2JvdCBSb29tYmEg5omr5Zyw5py65Zmo5Lq6IiwKICAgICAgInVybCI6ICJodHRwczovL2JlbnNiYXJnYWlucy5jb20vIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBCZW4ncyBCYXJnYWlucyDnnIvov5nkuKogZGVhbCDihpIiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJzbGlja2RlYWxzIiwKICAgICAgInNpdGVOYW1lIjogIlNsaWNrZGVhbHMiLAogICAgICAidGl0bGUiOiAiQXBwbGUgV2F0Y2ggU0UgMyBHUFMgNDBtbSIsCiAgICAgICJwcmljZSI6ICIkMTc5IiwKICAgICAgInN0b3JlIjogIldhbG1hcnQiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9taXJvLm1lZGl1bS5jb20vdjIvcmVzaXplOmZpdDoxMzU4LzEqV1ZpWk5FLV9jUHdFQ185bHI4RnQ5dy5qcGVnIiwKICAgICAgImFsdCI6ICJBcHBsZSBXYXRjaCBTRSDmmbrog73miYvooagiLAogICAgICAidXJsIjogImh0dHBzOi8vc2xpY2tkZWFscy5uZXQvYnJvd3NlL2N5YmVyLz9hdHRyc3JjPU9jY2FzaW9uOkJhbm5lcjpDeWJlcldlZWsmc3JjPW9jY2FzaW9uLWJhbm5lci1mcCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgU2xpY2tkZWFscyDnnIvljp/luJYg4oaSIiwKICAgICAgIndhcyI6ICIkMjQ5IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAiYnJhZHMiLAogICAgICAic2l0ZU5hbWUiOiAiQnJhZCdzIERlYWxzIiwKICAgICAgInRpdGxlIjogIkNhbHZpbiBLbGVpbiDnlLflo6sgUG9sbyDooasiLAogICAgICAicHJpY2UiOiAiJDkuOTMiLAogICAgICAic3RvcmUiOiAiTWFjeSdzIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vYXNzZXRzLm15bnRhc3NldHMuY29tL2hfMTQ0MCxxXzk1LHdfMTA4MC9hc3NldHMvaW1hZ2VzLzI3NTg5MDg4LzIwMjQvMi8xNC84OWRlMmRjMi1jNzEzLTRkMDMtYWVkMS05NjljNTk4Mzk1ZmMxNzA3ODk3NjQyNDc0Q2FsdmluS2xlaW5NZW5Qb2xvQ29sbGFyUG9ja2V0c1Qtc2hpcnQxLmpwZyIsCiAgICAgICJhbHQiOiAiQ2FsdmluIEtsZWluIOeUt+WjqyBQb2xvIOihqyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cuYnJhZHNkZWFscy5jb20vIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBCcmFkJ3MgRGVhbHMg55yL6L+Z5LiqIGRlYWwg4oaSIiwKICAgICAgIndhcyI6ICIkOTUiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJ3b290IiwKICAgICAgInNpdGVOYW1lIjogIldvb3QhIiwKICAgICAgInRpdGxlIjogIkRKSSBNaW5pIDUgUHJvIOaXoOS6uuacuu+8iOW4piBSQyAyIOmBpeaOp+WZqO+8iSIsCiAgICAgICJwcmljZSI6ICIkODk5IiwKICAgICAgInN0b3JlIjogIldvb3QhIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vYmxvZy5iZXN0YnV5LmNhL3dwLWNvbnRlbnQvdXBsb2Fkcy8yMDIzLzA0L0RKSS1NaW5pLTItU0UtdG9wLTY5Nng0MDguanBnIiwKICAgICAgImFsdCI6ICJESkkgTWluaSDml6DkurrmnLoiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3Lndvb3QuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgV29vdCEg55yL6L+Z5LiqIGRlYWwg4oaSIgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAiZGVhbG1vb24iLAogICAgICAic2l0ZU5hbWUiOiAiRGVhbG1vb24iLAogICAgICAidGl0bGUiOiAiVW5pcWxvIOaRh+eykue7kuWkueWFiyIsCiAgICAgICJwcmljZSI6ICIkMjkuOTAiLAogICAgICAic3RvcmUiOiAiVW5pcWxvIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vaW1hZ2UudW5pcWxvLmNvbS9VUS9TVDMvdXMvaW1hZ2VzZ29vZHMvNDY5OTU2L2l0ZW0vdXNnb29kc18zMV80Njk5NTZfM3g0LmpwZz93aWR0aD0zMDAiLAogICAgICAiYWx0IjogIlVuaXFsbyDmkYfnspLnu5LlpLnlhYsiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmRlYWxtb29uLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IERlYWxtb29uIOeci+i/meS4qiBkZWFsIOKGkiIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogInNsaWNrZGVhbHMiLAogICAgICAic2l0ZU5hbWUiOiAiU2xpY2tkZWFscyIsCiAgICAgICJ0aXRsZSI6ICJIeXBlciBUb3VnaCAzIOS7tuWll+a7muWKqOW3peWFt+eusSArIOW3peWFt+WMhSIsCiAgICAgICJwcmljZSI6ICIkNjkiLAogICAgICAic3RvcmUiOiAiV2FsbWFydCIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2k1LndhbG1hcnRpbWFnZXMuY29tL3Nlby9IeXBlci1Ub3VnaC1IeXBlci1TdGFjay1IZWF2eS1EdXR5LTMtUGllY2UtTW9kdWxhci1Sb2xsaW5nLVRvb2xib3gtU3lzdGVtLUJsYWNrXzA3ZTg2YmE3LTI1ZmEtNDZiYS1hMjQxLTdjNWIxMTU4ZGJmMS44NTE1OTcyNzA4OGYzNGNjZjU1NDBkY2EyZTg5NDU4Ny5wbmciLAogICAgICAiYWx0IjogIkh5cGVyIFRvdWdoIOa7muWKqOW3peWFt+eusSIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9zbGlja2RlYWxzLm5ldC9icm93c2UvY3liZXIvP2F0dHJzcmM9T2NjYXNpb246QmFubmVyOkN5YmVyV2VlayZzcmM9b2NjYXNpb24tYmFubmVyLWZwIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBTbGlja2RlYWxzIOeci+WOn+W4liDihpIiLAogICAgICAid2FzIjogIiQxMTUiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJ0ZWNoIiwKICAgICAgInNpdGVOYW1lIjogIlRlY2hCYXJnYWlucyIsCiAgICAgICJ0aXRsZSI6ICJpUGFkIFBybyAxMyDlr7ggTTXvvIgyNTZHQu+8iSIsCiAgICAgICJwcmljZSI6ICIkMSwwODQuMDUiLAogICAgICAic3RvcmUiOiAiQW1hem9uIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vZWxvdXRwdXQuY29tL3dwLWNvbnRlbnQvdXBsb2Fkcy8yMDIxLzA0L2lwYWQtcHJvLXhkci10ZWNsYWRvLWJsYW5jby5qcGciLAogICAgICAiYWx0IjogIkFwcGxlIGlQYWQgUHJvIOW5s+advyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cudGVjaGJhcmdhaW5zLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IFRlY2hCYXJnYWlucyDnnIvov5nkuKogZGVhbCDihpIiLAogICAgICAid2FzIjogIiQxLDQ5OSIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImRlYWxuZXdzIiwKICAgICAgInNpdGVOYW1lIjogIkRlYWxOZXdzIiwKICAgICAgInRpdGxlIjogIlJ1c3NlbGwgQXRobGV0aWMg55S35aOr6L+Q5Yqo5aS55YWLIiwKICAgICAgInByaWNlIjogIiQ3Ljg2IiwKICAgICAgInN0b3JlIjogIldhbG1hcnQiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9tLm1lZGlhLWFtYXpvbi5jb20vaW1hZ2VzL0kvOTFnR1dKVTBVQUwuX0FDX1VZMTAwMF8uanBnIiwKICAgICAgImFsdCI6ICJSdXNzZWxsIEF0aGxldGljIOeUt+Wjq+WkueWFiyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cuZGVhbG5ld3MuY29tOjQ0My8/SU5UTkFWPWZOYXY6SG9tZSIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgRGVhbE5ld3Mg55yL6L+Z5LiqIGRlYWwg4oaSIiwKICAgICAgIndhcyI6ICIkNTIiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJoaXAyc2F2ZSIsCiAgICAgICJzaXRlTmFtZSI6ICJIaXAyU2F2ZSIsCiAgICAgICJ0aXRsZSI6ICJDb2xvc3NldW0g55S35aOr6L+e5bi96KGrIDIg5Lu26KOFIMK3IOeggSBISVAyU0FWRSIsCiAgICAgICJwcmljZSI6ICIkMjQuOTkiLAogICAgICAic3RvcmUiOiAiU2lkZURlYWwiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9kYWlseXNhbGUuY29tL2Nkbi9zaG9wL3Byb2R1Y3RzLzItcGFjay1tZW5zLWZsZWVjZS1wdWxsb3Zlci1ob29kaWUtbWVucy1jbG90aGluZy1ibGFja2NoYXJjb2FsLXMtZGFpbHlzYWxlLTgxNjEwOC5qcGc/dj0xNjA3MTMyMTEyIiwKICAgICAgImFsdCI6ICLnlLflo6vov57luL3ooavkuKTku7boo4UiLAogICAgICAidXJsIjogImh0dHBzOi8vaGlwMnNhdmUuY29tL2RlYWxzL2NvbG9zc2V1bS1ob29kaWVzLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgSGlwMlNhdmUg55yL5Y6f5biWIOKGkiIsCiAgICAgICJ3YXMiOiAiJDk2IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAic2xpY2tkZWFscyIsCiAgICAgICJzaXRlTmFtZSI6ICJTbGlja2RlYWxzIiwKICAgICAgInRpdGxlIjogIk1hY0Jvb2sgQWlyIDEzLjYg5a+4IE0177yIMzJHQiAvIDUxMkdC77yJIiwKICAgICAgInByaWNlIjogIiQxLDQ5OSIsCiAgICAgICJzdG9yZSI6ICJCJkgiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9ibG9nLWNkbi5lbC5vbHguY29tLnBrL3dwLWNvbnRlbnQvdXBsb2Fkcy8yMDIzLzAxLzA2MTYwNTUwL01hY2Jvb2stQWlyLU8tMTAyNHg4MTkuanBnIiwKICAgICAgImFsdCI6ICJNYWNCb29rIEFpciDnrJTorrDmnKznlLXohJEiLAogICAgICAidXJsIjogImh0dHBzOi8vc2xpY2tkZWFscy5uZXQvYnJvd3NlL2N5YmVyLz9hdHRyc3JjPU9jY2FzaW9uOkJhbm5lcjpDeWJlcldlZWsmc3JjPW9jY2FzaW9uLWJhbm5lci1mcCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgU2xpY2tkZWFscyDnnIvljp/luJYg4oaSIiwKICAgICAgIndhcyI6ICIkMSw2OTkiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJkZWFsbW9vbiIsCiAgICAgICJzaXRlTmFtZSI6ICJEZWFsbW9vbiIsCiAgICAgICJ0aXRsZSI6ICJPWE8gR29vZCBHcmlwcyDlrrbnpr3liaoiLAogICAgICAicHJpY2UiOiAiJDE4Ljk4IiwKICAgICAgInN0b3JlIjogIkFtYXpvbiIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL3Iua2Vsa29vLmNvbS9yZXNpemUucGhwP3dpZHRoPTEyMDAmaGVpZ2h0PTEyMDAmaW1hZ2U9aHR0cCUzQSUyRiUyRnBpbWcua2Vsa29vLmNvbSUyRjAwNzE5ODEyMDE5NjExJTJGMDA3MTk4MTIwMTk2MTEtMTc1NDY4MjMyODY3My0wLndlYnAmc2lnbj1CQWZFaWtvLmNEd0JROU1rLldhZjFpem1JNGF4WDkuOXBxeTQ1V3BSaEdrLSIsCiAgICAgICJhbHQiOiAiT1hPIOWOqOaIv+WJquWIgCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cuZGVhbG1vb24uY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgRGVhbG1vb24g55yL6L+Z5LiqIGRlYWwg4oaSIiwKICAgICAgIndhcyI6ICIkMjguNjAiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJicmFkcyIsCiAgICAgICJzaXRlTmFtZSI6ICJCcmFkJ3MgRGVhbHMiLAogICAgICAidGl0bGUiOiAiTGF6bGUg6IWV5byP6KGA5Y6L6K6hIMK3IOeggSBCREZSRUUg5YWN6YKuIiwKICAgICAgInByaWNlIjogIiQxMCIsCiAgICAgICJzdG9yZSI6ICJNb3JuaW5nU2F2ZSIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2FwaS5xdWlja2thcnQuY29tLmF1L3RodW1ibmFpbC9VSEp2WkhWamRFMWxaR2xoT2pJNU1qZzRPRFU9LzQwOTYvIiwKICAgICAgImFsdCI6ICLohZXlvI/ooYDljovorqEiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmJyYWRzZGVhbHMuY29tL2RlYWxzL2JsdDY4MDJkZmFjYzllOWE3YTciLAogICAgICAibGlua1RleHQiOiAi5Y67IEJyYWQncyBEZWFscyDnnIvljp/luJYg4oaSIgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAid29vdCIsCiAgICAgICJzaXRlTmFtZSI6ICJXb290ISIsCiAgICAgICJ0aXRsZSI6ICJTYW1zdW5nIDI3IOWvuCBPZHlzc2V5IEc2IE9MRUQg5pi+56S65ZmoIiwKICAgICAgInByaWNlIjogIiQzNDAiLAogICAgICAic3RvcmUiOiAiV29vdCEiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly93d3cuYmhwaG90b3ZpZGVvLmNvbS9pbWFnZXMvZmIvc2Ftc3VuZ19kdWFsXzU3X29keXNzZXlfbmVvXzE5NDk0MjguanBnIiwKICAgICAgImFsdCI6ICJTYW1zdW5nIE9keXNzZXkg5pi+56S65ZmoIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy53b290LmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IFdvb3QhIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDgwMCIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogInNsaWNrZGVhbHMiLAogICAgICAic2l0ZU5hbWUiOiAiU2xpY2tkZWFscyIsCiAgICAgICJ0aXRsZSI6ICJTdGFybGluayBNaW5p77yI6YCB5LiA5Liq5pyI5pyN5Yqh77yJIiwKICAgICAgInByaWNlIjogIiQ5OSIsCiAgICAgICJzdG9yZSI6ICJTdGFybGluayIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL3N0YXJsaW5rcGFuYW1hLm5ldC9pbWFnZXMvMjAyNS8wOS8xNS8wMi1zdGFybGluay1taW5pLmpwZyIsCiAgICAgICJhbHQiOiAiU3RhcmxpbmsgTWluaSDljavmmJ/lpKnnur8iLAogICAgICAidXJsIjogImh0dHBzOi8vc2xpY2tkZWFscy5uZXQvYnJvd3NlL2N5YmVyLz9hdHRyc3JjPU9jY2FzaW9uOkJhbm5lcjpDeWJlcldlZWsmc3JjPW9jY2FzaW9uLWJhbm5lci1mcCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgU2xpY2tkZWFscyDnnIvljp/luJYg4oaSIiwKICAgICAgIndhcyI6ICIkMjQ5IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAidGVjaCIsCiAgICAgICJzaXRlTmFtZSI6ICJUZWNoQmFyZ2FpbnMiLAogICAgICAidGl0bGUiOiAiSFAgSHlwZXJYIE9tZW4g5ri45oiP5pys77yIUlRYIDUwNjAgLyAxVELvvIkiLAogICAgICAicHJpY2UiOiAiJDEsMTk5IiwKICAgICAgInN0b3JlIjogIldhbG1hcnQiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly93d3cubm90ZWJvb2tjaGVjay5ubC91cGxvYWRzL3R4X25iYzIvSFBPbWVuMTV0LWVrX18xX18xMy5KUEciLAogICAgICAiYWx0IjogIkhQIE9tZW4g5ri45oiP56yU6K6w5pysIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy50ZWNoYmFyZ2FpbnMuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgVGVjaEJhcmdhaW5zIOeci+i/meS4qiBkZWFsIOKGkiIsCiAgICAgICJ3YXMiOiAiJDEsODk5IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAiZGVhbG5ld3MiLAogICAgICAic2l0ZU5hbWUiOiAiRGVhbE5ld3MiLAogICAgICAidGl0bGUiOiAiSFAgT21uaUJvb2sgMyAxNyDlr7jnrJTorrDmnKzvvIhDb3JlIDXvvIkiLAogICAgICAicHJpY2UiOiAiJDQ3OS45OSIsCiAgICAgICJzdG9yZSI6ICJCZXN0IEJ1eSIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL21lZGlhLm9mZmljZS1wYXJ0bmVyLmRlL254bnByb2QvcHJvZHVjdC1tYW5hZ2VtZW50L3Byb2R1Y3RzL2Fzc2V0cy9uMjAwODI1OTk4NC9wcm9kdWN0X2ltYWdlL0hQX09tbmlCb29rXzVfRmxpcF8xNF8xMi5qcGVnIiwKICAgICAgImFsdCI6ICJIUCBPbW5pQm9vayDnrJTorrDmnKznlLXohJEiLAogICAgICAidXJsIjogImh0dHBzOi8vd3d3LmRlYWxuZXdzLmNvbS9wcm9kdWN0cy9IUC9IUC1PbW5pLUJvb2stMy0xNy1kZzAwMDUtZHgtQ29yZS01LTMyMC0xNy0zLUxhcHRvcC81NzAwODguaHRtbCIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgRGVhbE5ld3Mg55yL5Y6f5biWIOKGkiIsCiAgICAgICJ3YXMiOiAiJDkwMCIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImhpcDJzYXZlIiwKICAgICAgInNpdGVOYW1lIjogIkhpcDJTYXZlIiwKICAgICAgInRpdGxlIjogIkJhdGggJiBCb2R5IFdvcmtzIOS4ieiKr+icoeeDmyIsCiAgICAgICJwcmljZSI6ICIkOS45NSIsCiAgICAgICJzdG9yZSI6ICJCYXRoICYgQm9keSBXb3JrcyIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL3d3dy5iYXRoYW5kYm9keXdvcmtzLmhrL2R3L2ltYWdlL3YyL0JMRlpfUFJEL29uL2RlbWFuZHdhcmUuc3RhdGljLy0vU2l0ZXMtYmJ3LW1hc3Rlci1jYXRhbG9nL2RlZmF1bHQvZHc2YjU4N2ZlMC9oaXJlcy8yODAyNzExMl8zLmpwZz9zdz0xMDAwJnNoPTEwMDAmc209Zml0IiwKICAgICAgImFsdCI6ICJCYXRoICYgQm9keSBXb3JrcyDkuInoiq/onKHng5siLAogICAgICAidXJsIjogImh0dHBzOi8vaGlwMnNhdmUuY29tL2RlYWxzL2JhdGgtYW5kLWJvZHktd29ya3MtY2FuZGxlLWRheS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IEhpcDJTYXZlIOeci+WOn+W4liDihpIiLAogICAgICAid2FzIjogIiQyMi45NSIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImRlYWxtb29uIiwKICAgICAgInNpdGVOYW1lIjogIkRlYWxtb29uIiwKICAgICAgInRpdGxlIjogIlNjb3RjaCDpmpDlvaLog7bluKYgMjQg5Y236KOFIiwKICAgICAgInByaWNlIjogIiQzNC4zNCIsCiAgICAgICJzdG9yZSI6ICJBbWF6b24iLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly93d3cuZW5jdWVudHJvdG9kby5jb20ubXgvd2ViL2ltYWdlL3Byb2R1Y3QucHJvZHVjdC8xMDQ1NzIvaW1hZ2VfMTAyNC8lNUJQM00tQURTLTgxMDRQS0QlNUQlMjBDaW50YSUyME0lQzMlQTFnaWNhJTIwU2NvdGNoJTIwMTltbSUyMHglMjAxMi43bSUyMGNvbiUyMGRlc3BhY2hhZG9yJTIwNCUyMHBpZXphcz91bmlxdWU9YWViODkwYiIsCiAgICAgICJhbHQiOiAiU2NvdGNoIOmakOW9ouiDtuW4piIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cuZGVhbG1vb24uY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgRGVhbG1vb24g55yL6L+Z5LiqIGRlYWwg4oaSIiwKICAgICAgIndhcyI6ICIkMzcuODIiCiAgICB9LAogICAgewogICAgICAic2l0ZSI6ICJiZW5zIiwKICAgICAgInNpdGVOYW1lIjogIkJlbidzIEJhcmdhaW5zIiwKICAgICAgInRpdGxlIjogIuiKguaXpeWCqOeJqeeuse+8iDI3IOWKoOS7ke+8iSIsCiAgICAgICJwcmljZSI6ICIkMTMiLAogICAgICAic3RvcmUiOiAiV2FsbWFydCIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2k1LndhbG1hcnRpbWFnZXMuY29tL3Nlby9JUklTLTIwLVF0LVBsYXN0aWMtU3RvcmFnZS1CaW5zLXdpdGgtTGlkcy1QZWFybC1MYXRjaGluZy1TdGFja2FibGUtVG90ZXNfZDkwMTYzMzQtOGE3NC00NjQyLWI4ZDctNmQ4NGJlNDc1OTQzLjI2MTJiODM3Zjk3YmYzNmI3Mzc3OGJlMzQ3YzcyODhjLmpwZWciLAogICAgICAiYWx0IjogIuW4puebluWhkeaWmeWCqOeJqeeusSIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9iZW5zYmFyZ2FpbnMuY29tLyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgQmVuJ3MgQmFyZ2FpbnMg55yL6L+Z5LiqIGRlYWwg4oaSIgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAic2xpY2tkZWFscyIsCiAgICAgICJzaXRlTmFtZSI6ICJTbGlja2RlYWxzIiwKICAgICAgInRpdGxlIjogIkFwcGxlIEFpclRhZ++8iOesrOS6jOS7o++8iSIsCiAgICAgICJwcmljZSI6ICIkMTgiLAogICAgICAic3RvcmUiOiAiV2FsbWFydCIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL3NtYXJ0a29zaGsuY29tL2Nkbi9zaG9wL3Byb2R1Y3RzLzcxSkp1ZUNSV0pTLl9BQ19TTDE1MDBfYzk4NjAxY2MtYjM1NS00MDZkLWJhZDAtYjBlYjllZjU1ZmU3LmpwZz92PTE3MjI1MjgxMTImd2lkdGg9ODEwIiwKICAgICAgImFsdCI6ICJBcHBsZSBBaXJUYWcg6L+96Liq5ZmoIiwKICAgICAgInVybCI6ICJodHRwczovL3NsaWNrZGVhbHMubmV0L2Jyb3dzZS9jeWJlci8/YXR0cnNyYz1PY2Nhc2lvbjpCYW5uZXI6Q3liZXJXZWVrJnNyYz1vY2Nhc2lvbi1iYW5uZXItZnAiLAogICAgICAibGlua1RleHQiOiAi5Y67IFNsaWNrZGVhbHMg55yL5Y6f5biWIOKGkiIsCiAgICAgICJ3YXMiOiAiJDI4IgogICAgfSwKICAgIHsKICAgICAgInNpdGUiOiAiYnJhZHMiLAogICAgICAic2l0ZU5hbWUiOiAiQnJhZCdzIERlYWxzIiwKICAgICAgInRpdGxlIjogIuWjsOazoueUteWKqOeJmeWItyAyIOaUr+ijhSDCtyDnoIEgQkRGUkVFIOWFjemCriIsCiAgICAgICJwcmljZSI6ICIkMTIiLAogICAgICAic3RvcmUiOiAiU2lkZURlYWwiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly93d3cuYnV5Y29zYXJpLmNvbS9jZG4vc2hvcC9maWxlcy9IZXJvSW1hZ2UxX2Q3YmFlZjE2LWI4ZjItNDZmYS05YzBkLTE0OTBlOWU3YzU1Ny5wbmc/dj0xNzc2NDIyMjYxJndpZHRoPTE2NSIsCiAgICAgICJhbHQiOiAi55S15Yqo54mZ5Yi3IiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy5icmFkc2RlYWxzLmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IEJyYWQncyBEZWFscyDnnIvov5nkuKogZGVhbCDihpIiLAogICAgICAid2FzIjogIiQ3MCIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogIndvb3QiLAogICAgICAic2l0ZU5hbWUiOiAiV29vdCEiLAogICAgICAidGl0bGUiOiAiQW1hem9uIEVzc2VudGlhbHMg55S35aOr5oqT57uS5bel6KOF6L+Q5Yqo6KOkIiwKICAgICAgInByaWNlIjogIiQ4Ljk5IiwKICAgICAgInN0b3JlIjogIldvb3QhIiwKICAgICAgInRodW1icyI6IG51bGwsCiAgICAgICJwb3N0ZWQiOiAiMjAyNi0xMi0wOSIsCiAgICAgICJwb3N0ZWRMYWJlbCI6ICIxMuaciDnml6XmlLblvZUiLAogICAgICAiaW1nIjogImh0dHBzOi8vaS5lYmF5aW1nLmNvbS9pbWFnZXMvZy9BWWtBQU9TdzlmdGlCTEVyL3MtbDk2MC5wbmciLAogICAgICAiYWx0IjogIueUt+Wjq+aKk+e7kui/kOWKqOijpCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cud29vdC5jb20vIiwKICAgICAgImxpbmtUZXh0IjogIuWOuyBXb290ISDnnIvov5nkuKogZGVhbCDihpIiLAogICAgICAid2FzIjogIiQyNSIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogIndvb3QiLAogICAgICAic2l0ZU5hbWUiOiAiV29vdCEiLAogICAgICAidGl0bGUiOiAiSmFuU3BvcnQg5Y+M6IKp5YyFIMK3IOeggSBKRVRTRVQiLAogICAgICAicHJpY2UiOiAiJDEuOTkiLAogICAgICAic3RvcmUiOiAiV29vdCEiLAogICAgICAidGh1bWJzIjogbnVsbCwKICAgICAgInBvc3RlZCI6ICIyMDI2LTEyLTA5IiwKICAgICAgInBvc3RlZExhYmVsIjogIjEy5pyIOeaXpeaUtuW9lSIsCiAgICAgICJpbWciOiAiaHR0cHM6Ly9pLnBpbmltZy5jb20vb3JpZ2luYWxzLzcxLzBlLzYwLzcxMGU2MGE2MTQ2ZDE0MzkyYjM3YmMzMjQ2ZmVjMzM5LnBuZyIsCiAgICAgICJhbHQiOiAiSmFuU3BvcnQg5Y+M6IKp5YyFIiwKICAgICAgInVybCI6ICJodHRwczovL3d3dy53b290LmNvbS8iLAogICAgICAibGlua1RleHQiOiAi5Y67IFdvb3QhIOeci+i/meS4qiBkZWFsIOKGkiIKICAgIH0sCiAgICB7CiAgICAgICJzaXRlIjogImhpcDJzYXZlIiwKICAgICAgInNpdGVOYW1lIjogIkhpcDJTYXZlIiwKICAgICAgInRpdGxlIjogIjcgQnJldyDlm5vmna/kuK3mna/ppa7mlpnvvIgxMiDmnIggOSDml6UgRmlsbC1hLVRyYXnvvIkiLAogICAgICAicHJpY2UiOiAiJDE3IiwKICAgICAgInN0b3JlIjogIjcgQnJldyIsCiAgICAgICJ0aHVtYnMiOiBudWxsLAogICAgICAicG9zdGVkIjogIjIwMjYtMTItMDkiLAogICAgICAicG9zdGVkTGFiZWwiOiAiMTLmnIg55pel5pS25b2VIiwKICAgICAgImltZyI6ICJodHRwczovL2EubWt0Z2Nkbi5jb20vcC9NY1JWNGhWaUZUTmxBV1FLTmpBU0ZCZVBoTm9rZHdta0JKV2hOUGx3cWpjLzE5OTh4MjAwMC5qcGciLAogICAgICAiYWx0IjogIjcgQnJldyDlhrDlkpbllaHppa7mlpkiLAogICAgICAidXJsIjogImh0dHBzOi8vaGlwMnNhdmUuY29tL2RlYWxzLzdicmV3LyIsCiAgICAgICJsaW5rVGV4dCI6ICLljrsgSGlwMlNhdmUg55yL5Y6f5biWIOKGkiIKICAgIH0KICBdCn0K) instead of hand-written HTML.
+        var dealData = { deals: [] };
+        try { dealData = JSON.parse(document.getElementById('deals-data').textContent); } catch (e) {}
+        var listEl = document.getElementById('deal-list');
+        function parseNum(s) {
+          if (!s) return null;
+          var n = parseFloat(String(s).replace(/[^0-9.\-]/g, ''));
+          return isNaN(n) ? null : n;
+        }
+        (dealData.deals || []).forEach(function (d) {
+          var art = document.createElement('article');
+          art.className = 'deal';
+          art.setAttribute('data-site', d.site);
+          var priceN = parseNum(d.price);
+          var wasN = parseNum(d.was);
+          var discount = (priceN !== null && wasN !== null && wasN > priceN && priceN > 0)
+            ? Math.round((1 - priceN / wasN) * 100) : 0;
+          art.setAttribute('data-thumbs', d.thumbs ? String(d.thumbs) : '0');
+          art.setAttribute('data-posted', d.posted || '2026-12-09');
+          art.setAttribute('data-discount', String(discount));
+          var img = document.createElement('img');
+          img.className = 'thumb';
+          img.src = d.img;
+          img.alt = d.alt || '';
+          img.loading = 'lazy';
+          art.appendChild(img);
+          var body = document.createElement('div');
+          body.className = 'deal-body';
+          var sn = document.createElement('span');
+          sn.className = 'site-name';
+          sn.textContent = d.siteName;
+          body.appendChild(sn);
+          var h3 = document.createElement('h3');
+          h3.textContent = d.title;
+          body.appendChild(h3);
+          var pr = document.createElement('div');
+          pr.className = 'price-row';
+          var p = document.createElement('span');
+          p.className = 'price';
+          p.textContent = d.price;
+          pr.appendChild(p);
+          if (d.was) {
+            var w = document.createElement('span');
+            w.className = 'was';
+            w.textContent = d.was;
+            pr.appendChild(w);
+          }
+          var st = document.createElement('span');
+          st.className = 'store';
+          st.textContent = d.store;
+          pr.appendChild(st);
+          body.appendChild(pr);
+          var meta = document.createElement('div');
+          meta.className = 'deal-meta';
+          if (d.thumbs) {
+            var th = document.createElement('span');
+            th.className = 'thumbs';
+            th.textContent = '赞 ' + d.thumbs;
+            meta.appendChild(th);
+          }
+          if (discount > 0) {
+            var sv = document.createElement('span');
+            sv.className = 'save';
+            sv.textContent = '省 ' + discount + '%';
+            meta.appendChild(sv);
+          }
+          var pd = document.createElement('span');
+          pd.className = 'posted';
+          pd.textContent = d.postedLabel || '';
+          meta.appendChild(pd);
+          body.appendChild(meta);
+          var a = document.createElement('a');
+          a.className = 'go';
+          a.href = d.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = d.linkText;
+          body.appendChild(a);
+          art.appendChild(body);
+          listEl.appendChild(art);
+        });
+
+        var deals = Array.prototype.slice.call(document.querySelectorAll('#deal-list .deal'));
+        var featured = document.getElementById('featured');
+        var empty = document.getElementById('empty-note');
+        var status = document.getElementById('filter-status');
+        var panels = Array.prototype.slice.call(document.querySelectorAll('.site-panel'));
+
+        function sortDeals() {
+          var sorted = deals.slice();
+          sorted.sort(function (a, b) {
+            var at = parseInt(a.getAttribute('data-thumbs'), 10) || 0;
+            var bt = parseInt(b.getAttribute('data-thumbs'), 10) || 0;
+            var ad = parseInt(a.getAttribute('data-discount'), 10) || 0;
+            var bd = parseInt(b.getAttribute('data-discount'), 10) || 0;
+            var ap = a.getAttribute('data-posted') || '';
+            var bp = b.getAttribute('data-posted') || '';
+            if (state.sort === 'newest') {
+              if (ap !== bp) return ap < bp ? 1 : -1;
+              if (bt !== at) return bt - at;
+              return bd - ad;
+            }
+            // best: thumbs first, then discount, then newest
+            if (bt !== at) return bt - at;
+            if (bd !== ad) return bd - ad;
+            if (ap !== bp) return ap < bp ? 1 : -1;
+            return 0;
+          });
+          sorted.forEach(function (el) { listEl.appendChild(el); });
+        }
+
+        function apply() {
+          sortDeals();
+          listEl.classList.toggle('list-view', state.view === 'list');
+          var visible = 0;
+          deals.forEach(function (d) {
+            var show = (state.site === 'all' || d.getAttribute('data-site') === state.site);
+            d.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+          empty.style.display = visible ? 'none' : 'block';
+          // The daily headline is never hidden when switching sites:
+          // hiding it collapsed a tall block and made the whole page
+          // jump. It stays put, and only the deal list below changes.
+          featured.style.display = '';
+          panels.forEach(function (p) {
+            var on = p.getAttribute('data-panel') === state.site;
+            p.classList.toggle('active', on);
+            if (on) { p.removeAttribute('hidden'); } else { p.setAttribute('hidden', ''); }
+          });
+          status.innerHTML = '现在看的是：<b>' + (siteNames[state.site] || '全部网站') + '</b>' +
+            (state.site === 'all' ? '' : ' · 点「全部 / 首页」回到混排');
+        }
+
+        var siteBtns = Array.prototype.slice.call(document.querySelectorAll('.site-filter-btn'));
+        siteBtns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            siteBtns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', 'true');
+            state.site = b.getAttribute('data-site-filter');
+            apply();
+          });
+        });
+
+        var sortBtns = Array.prototype.slice.call(document.querySelectorAll('[data-sort]'));
+        sortBtns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            sortBtns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', 'true');
+            state.sort = b.getAttribute('data-sort');
+            apply();
+          });
+        });
+
+        var viewBtns = Array.prototype.slice.call(document.querySelectorAll('[data-view]'));
+        viewBtns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            viewBtns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', 'true');
+            state.view = b.getAttribute('data-view');
+            apply();
+          });
+        });
+
+        apply();
+      })();
+    </script>
+  </body>
+</html>
