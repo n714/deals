@@ -1502,10 +1502,8 @@
             if (show) visible++;
           });
           empty.style.display = visible ? 'none' : 'block';
-          // The daily headline is never hidden when switching sites:
-          // hiding it collapsed a tall block and made the whole page
-          // jump. It stays put, and only the deal list below changes.
-          featured.style.display = '';
+          // Headline only on All/Home: hide it when a specific site is selected.
+          featured.style.display = state.site === 'all' ? '' : 'none';
           panels.forEach(function (p) {
             var on = p.getAttribute('data-panel') === state.site;
             p.classList.toggle('active', on);
