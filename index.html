@@ -11,39 +11,32 @@
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
     <style>
+      /* Warm paper ramp: the market-stall world. One accent, red, only for
+         money figures and the one primary action. Everything else is ink. */
       :root {
-        --bg: #f4f5f7;
-        --surface: #ffffff;
-        --surface-2: #eceef1;
-        --ink: #16181d;
-        --ink-2: #4c5261;
-        --ink-3: #7a8194;
-        --line: #dde0e6;
-        --accent: #d93a1e;
+        --bg: #f7f4ee;
+        --surface: #fdfbf7;
+        --surface-2: #efe9df;
+        --ink: #1f1b16;
+        --ink-2: #5e554a;
+        --ink-3: #7b7266;
+        --line: rgba(31, 27, 22, 0.12);
+        --accent: #c8351f;
         --accent-ink: #ffffff;
-        --accent-soft: #fdeee9;
-        --gold: #9a6a00;
-        --gold-soft: #fdf3d7;
-        --green: #177245;
-        --green-soft: #e3f3ea;
-        --radius: 16px;
+        --radius: 12px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #101216;
-          --surface: #1a1d23;
-          --surface-2: #23262e;
-          --ink: #f2f3f5;
-          --ink-2: #b9bec9;
-          --ink-3: #8b91a0;
-          --line: #2e323c;
+          --bg: #161513;
+          --surface: #1c1a18;
+          --surface-2: #262421;
+          --ink: #efe9de;
+          --ink-2: #aaa398;
+          --ink-3: #8a847a;
+          --line: rgba(239, 233, 222, 0.14);
           --accent: #ff6a4d;
           --accent-ink: #1a0d08;
-          --accent-soft: #3a1d15;
-          --gold: #e8bc55;
-          --gold-soft: #38300f;
-          --green: #5cc78d;
-          --green-soft: #14301f;
         }
       }
       * { box-sizing: border-box; }
@@ -53,9 +46,13 @@
         background: var(--bg);
         color: var(--ink);
         font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
-        font-size: 17px;
-        line-height: 1.55;
+        font-size: 16px;
+        line-height: 1.6;
         line-break: strict;
+      }
+      .mono {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
       }
       .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 24px 48px; }
       @media (max-width: 620px) { .wrap { padding: 16px 16px 40px; } }
@@ -70,30 +67,29 @@
       .side-nav {
         position: sticky; top: 16px;
         background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 12px;
+        border-radius: var(--radius); padding: 8px;
         display: flex; flex-direction: column; gap: 4px;
       }
       .side-nav .nav-label {
         font-size: 13px; font-weight: 700; color: var(--ink-3);
-        padding: 4px 8px 8px;
+        padding: 4px 12px 8px;
       }
       .site-filter-btn {
         font: inherit; text-align: left; cursor: pointer;
         background: transparent; color: var(--ink);
-        border: 1px solid transparent; border-radius: 10px;
-        padding: 10px 12px; min-height: 44px; width: 100%;
+        border: 1px solid transparent; border-radius: 8px;
+        padding: 8px 12px; min-height: 36px; width: 100%;
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        font-size: 16px; font-weight: 600; line-height: 1.3;
+        font-size: 15px; font-weight: 500; line-height: 1.3;
       }
-      .site-filter-btn .nav-sub { font-size: 12px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+      .site-filter-btn .count {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+      }
       .site-filter-btn:hover { background: var(--surface-2); }
-      .site-filter-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-      .site-filter-btn[aria-pressed="true"] .nav-sub { color: var(--bg); opacity: .75; }
+      .site-filter-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+      .site-filter-btn[aria-pressed="true"] .count { color: var(--bg); opacity: .7; }
       .site-filter-btn:active { transform: scale(.98); }
-      .side-nav .nav-home {
-        margin-top: 6px; padding: 8px; border-top: 1px solid var(--line);
-        font-size: 13px; color: var(--ink-3); line-height: 1.5;
-      }
       @media (max-width: 760px) {
         .shell { grid-template-columns: 1fr; }
         .side-nav {
@@ -102,207 +98,201 @@
           padding: 8px; gap: 8px; scrollbar-width: none;
         }
         .side-nav::-webkit-scrollbar { display: none; }
-        .side-nav .nav-label, .side-nav .nav-home { display: none; }
+        .side-nav .nav-label { display: none; }
         .site-filter-btn {
           flex: 0 0 auto; width: auto; white-space: nowrap;
-          border: 1px solid var(--line); border-radius: 10px;
+          border: 1px solid var(--line); border-radius: 8px;
           background: var(--surface); padding: 8px 14px; min-height: 40px;
           justify-content: center;
         }
-        .site-filter-btn .nav-sub { display: none; }
+        .site-filter-btn .count { display: none; }
       }
 
       /* ---------- header ---------- */
       .page-head { margin: 8px 0 16px; }
-      .page-head h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: 0; text-wrap: balance; }
-      .page-head h1 .en { color: var(--accent); }
-      .updated { color: var(--ink-2); font-size: 15px; margin: 0; }
-      .updated strong { color: var(--ink); font-weight: 600; }
+      .page-head h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+      .updated { color: var(--ink-2); font-size: 14px; margin: 0; }
+      .updated strong { color: var(--ink); font-weight: 700; }
       .head-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .refresh-btn {
-        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
         background: var(--ink); color: var(--bg);
-        border: 0; border-radius: 10px;
+        border: 0; border-radius: 8px;
         padding: 8px 16px; min-height: 40px;
-        display: inline-flex; align-items: center; gap: 6px;
+        display: inline-flex; align-items: center; gap: 8px;
       }
-      .refresh-btn:active { transform: scale(.96); }
+      .refresh-btn:active { transform: scale(.97); }
 
-      /* ---------- Muse invite / sign up ---------- */
+      /* ---------- Muse invite : a quiet strip, not a competing card ---------- */
       .invite-banner {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 16px; margin: 0 0 16px;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0; margin: 0 0 16px;
         display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
       }
       .invite-text { min-width: 0; flex: 1 1 260px; }
-      .invite-text strong { font-size: 17px; display: block; line-height: 1.3; }
-      .invite-text p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+      .invite-text strong { font-size: 15px; display: block; line-height: 1.4; font-weight: 700; }
+      .invite-text p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
       .invite-text code {
         font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-        font-weight: 800; letter-spacing: 0; color: var(--ink);
-        background: var(--gold-soft); border-radius: 6px; padding: 1px 7px; white-space: nowrap;
+        font-weight: 700; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 6px; padding: 1px 8px; white-space: nowrap;
       }
       .invite-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .signup-btn {
         display: inline-flex; align-items: center; justify-content: center;
         background: var(--accent); color: var(--accent-ink);
-        font-weight: 800; font-size: 16px; text-decoration: none;
-        border-radius: 10px; padding: 10px 16px; min-height: 44px; white-space: nowrap;
+        font-weight: 700; font-size: 15px; text-decoration: none;
+        border-radius: 8px; padding: 10px 16px; min-height: 44px; white-space: nowrap;
       }
       .signup-btn:hover { text-decoration: underline; }
       .invite-copy {
         font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-        background: var(--surface-2); color: var(--ink);
-        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
         padding: 8px 14px; min-height: 40px; white-space: nowrap;
       }
       .invite-copy:active { transform: scale(.97); }
-      .invite-copy.done { background: var(--green); color: #fff; border-color: var(--green); }
+      .invite-copy.done { background: var(--ink); color: var(--bg); border-color: var(--ink); }
       @media (max-width: 620px) {
-        .invite-banner { padding: 14px; }
         .invite-actions { width: 100%; }
         .signup-btn { flex: 1 1 auto; }
       }
 
-      /* ---------- featured ---------- */
+      /* ---------- featured : the one rich moment ---------- */
       .featured {
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--radius);
         padding: 20px;
         margin-bottom: 24px;
+        cursor: pointer;
       }
-      .featured .tag {
-        display: inline-block;
-        background: var(--accent); color: var(--accent-ink);
-        font-size: 14px; font-weight: 700;
-        border-radius: 6px; padding: 3px 10px; margin-bottom: 10px;
+      .featured:hover { background: var(--surface-2); }
+      .feat-meta {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px; color: var(--ink-3); margin: 0 0 8px;
+        font-variant-numeric: tabular-nums;
       }
-      .featured h2 { font-size: 24px; line-height: 1.3; margin: 0 0 10px; text-wrap: balance; }
+      .featured h2 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
       .feat-top { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
       .feat-thumb {
         width: 112px; height: 112px; flex: 0 0 auto;
-        object-fit: cover; border-radius: 12px; background: #fff;
+        object-fit: cover; border-radius: 8px; background: var(--surface-2);
         border: 1px solid var(--line);
       }
       @media (max-width: 620px) { .feat-thumb { width: 88px; height: 88px; } }
-      .featured .lede { color: var(--ink-2); margin: 0; font-size: 17px; }
+      .featured .lede { color: var(--ink-2); margin: 0; font-size: 16px; }
       .featured .lede b { color: var(--ink); }
 
       .math {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-        margin: 0 0 16px;
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        margin: 0 0 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
       }
-      .math .cell {
-        background: var(--surface-2); border-radius: 12px;
-        padding: 12px; text-align: center;
-      }
-      .math .cell .buy { font-size: 14px; color: var(--ink-2); }
+      .math .cell { padding: 12px 8px; text-align: center; }
+      .math .cell + .cell { border-left: 1px solid var(--line); }
+      .math .cell .buy { font-size: 13px; color: var(--ink-2); }
       .math .cell .off { font-size: 24px; font-weight: 700; color: var(--accent); line-height: 1.25; font-variant-numeric: tabular-nums; }
-      .math .cell.best { background: var(--accent-soft); }
-      .math .cell .note { font-size: 13px; color: var(--ink-2); }
+      .math .cell .note { font-size: 13px; color: var(--ink-3); }
 
       .code-row {
         display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-        background: var(--gold-soft); border-radius: 12px;
+        background: var(--surface-2); border-radius: 8px;
         padding: 12px 16px; margin-bottom: 16px;
       }
-      .code-row .label { font-size: 15px; color: var(--ink-2); }
+      .code-row .label { font-size: 14px; color: var(--ink-2); }
       .code-row code {
         font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-        font-size: 24px; font-weight: 800; letter-spacing: 0; color: var(--ink);
+        font-size: 24px; font-weight: 700; color: var(--ink);
       }
       .copy-btn {
         margin-left: auto;
         background: var(--ink); color: var(--bg);
-        border: 0; border-radius: 10px;
-        font: inherit; font-size: 15px; font-weight: 600;
+        border: 0; border-radius: 8px;
+        font: inherit; font-size: 14px; font-weight: 700;
         padding: 8px 16px; min-height: 40px; cursor: pointer;
       }
       .copy-btn:active { transform: scale(.97); }
-      .copy-btn.done { background: var(--green); color: #fff; }
+      .copy-btn.done { background: var(--ink); color: var(--bg); }
 
-      .steps { margin: 0 0 6px; padding: 0; list-style: none; counter-reset: step; }
+      .steps { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: step; }
       .steps li {
         counter-increment: step;
         position: relative;
-        padding: 0 0 12px 46px;
+        padding: 0 0 12px 40px;
       }
       .steps li::before {
         content: counter(step);
-        position: absolute; left: 0; top: 1px;
-        width: 32px; height: 32px; border-radius: 50%;
-        background: var(--accent); color: var(--accent-ink);
-        font-weight: 800; font-size: 17px;
-        display: flex; align-items: center; justify-content: center;
+        position: absolute; left: 0; top: 2px; width: 24px; text-align: right;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-weight: 700; font-size: 15px; color: var(--ink-3);
       }
       .steps li b { font-weight: 700; }
       .steps .total {
-        background: var(--green-soft); border-radius: 10px;
-        padding: 12px 12px 12px 56px; margin-left: 0;
+        border-top: 1px solid var(--line);
+        padding: 12px 0 12px 40px;
       }
-      .steps .total::before { left: 12px; top: 12px; background: var(--green); color: #fff; }
-      .steps .total .big { font-size: 20px; font-weight: 800; color: var(--green); }
+      .steps .total::before { top: 14px; }
+      .steps .total .big { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 
-      .fineprint { color: var(--ink-2); font-size: 15px; margin: 4px 0 16px; }
+      .fineprint { color: var(--ink-2); font-size: 14px; margin: 4px 0 16px; }
       .fineprint li { margin-bottom: 4px; }
       ul.fineprint { padding-left: 20px; }
 
       .src-link {
         display: inline-flex; align-items: center; gap: 6px;
-        color: var(--accent); font-weight: 700; text-decoration: none;
+        color: var(--ink); font-weight: 700; text-decoration: none;
         padding: 10px 4px; min-height: 44px;
       }
       .src-link:hover { text-decoration: underline; }
 
-      /* ---------- deal list : small thumb beside text ---------- */
+      /* ---------- deal list ---------- */
       .section-head {
         display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
         margin: 0 0 8px;
       }
-      .section-head h2 { font-size: 22px; margin: 0; text-wrap: balance; }
-      .section-head p { color: var(--ink-3); font-size: 14px; margin: 0; }
-      .filter-status { color: var(--ink-2); font-size: 15px; margin: 0 0 16px; }
-      .filter-status b { color: var(--accent); }
+      .section-head h2 { font-size: 22px; margin: 0; font-weight: 700; text-wrap: balance; }
+      .filter-status { color: var(--ink-2); font-size: 14px; margin: 0 0 16px; }
+      .filter-status b { color: var(--ink); }
 
       .deal-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       @media (max-width: 980px) { .deal-list { grid-template-columns: 1fr; } }
-      .deal {
+      /* The whole card is the link: clicking anywhere opens the original post. */
+      a.deal {
         background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 16px;
+        border-radius: var(--radius); padding: 20px;
         display: flex; gap: 12px; align-items: flex-start;
+        color: inherit; text-decoration: none; cursor: pointer;
       }
-      .deal .thumb {
+      a.deal:hover { background: var(--surface-2); border-color: var(--ink-3); }
+      a.deal .thumb {
         width: 104px; height: 104px; flex: 0 0 auto;
-        object-fit: cover; border-radius: 10px;
-        background: #fff; border: 1px solid var(--line);
+        object-fit: cover; border-radius: 8px;
+        background: var(--surface-2); border: 1px solid var(--line);
       }
-      @media (max-width: 620px) { .deal .thumb { width: 84px; height: 84px; } }
+      @media (max-width: 620px) { a.deal .thumb { width: 84px; height: 84px; } }
       .deal-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-      .deal .site-name { font-size: 13px; font-weight: 700; color: var(--ink-3); }
-      .deal h3 {
-        font-size: 17px; line-height: 1.35; margin: 0;
+      a.deal .site-name { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+      a.deal h3 {
+        font-size: 17px; font-weight: 700; line-height: 1.35; margin: 0;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       }
-      .deal-list:not(.list-view) .deal h3 { min-height: 2.7em; }
-      .deal .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-      .deal .price { font-size: 24px; font-weight: 700; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
-      .deal .was { color: var(--ink-3); text-decoration: line-through; font-size: 15px; font-variant-numeric: tabular-nums; }
-      .deal .store { color: var(--ink-3); font-size: 13px; font-weight: 600; }
-      .deal a.go {
+      .deal-list:not(.list-view) a.deal h3 { min-height: 2.7em; }
+      a.deal .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+      a.deal .price { font-size: 24px; font-weight: 700; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+      a.deal .was { color: var(--ink-3); text-decoration: line-through; font-size: 15px; font-variant-numeric: tabular-nums; }
+      a.deal .store { color: var(--ink-3); font-size: 13px; font-weight: 700; }
+      a.deal .deal-meta {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px; color: var(--ink-3); margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      a.deal span.go {
         margin-top: auto; padding-top: 8px;
-        color: var(--accent); font-weight: 700; font-size: 15px; text-decoration: none;
+        color: var(--ink); font-weight: 700; font-size: 15px;
         display: inline-flex; align-items: center; min-height: 32px;
       }
-      .deal a.go:hover { text-decoration: underline; }
-      .deal .deal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; }
-      .deal .thumbs {
-        color: var(--gold);
-        font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
-      }
-      .deal .posted { color: var(--ink-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
-      .deal .comments { color: var(--ink-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
-      .deal .save { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      a.deal:hover span.go { text-decoration: underline; }
 
       /* ---------- toolbar : sort + view toggle ---------- */
       .toolbar {
@@ -312,9 +302,9 @@
       .tool-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .tool-label { font-size: 14px; font-weight: 700; color: var(--ink-3); }
       .tool-btn {
-        font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
         background: var(--surface); color: var(--ink);
-        border: 1px solid var(--line); border-radius: 10px;
+        border: 1px solid var(--line); border-radius: 8px;
         padding: 8px 16px; min-height: 40px;
       }
       .tool-btn:hover { background: var(--surface-2); }
@@ -323,21 +313,14 @@
 
       /* ---------- list view : one deal per row ---------- */
       .deal-list.list-view { grid-template-columns: 1fr; gap: 8px; }
-      .deal-list.list-view .deal { padding: 12px; gap: 12px; align-items: center; }
-      .deal-list.list-view .thumb { width: 72px; height: 72px; }
-      .deal-list.list-view .deal h3 { font-size: 16px; }
-      .deal-list.list-view .deal .price { font-size: 20px; }
-      .deal-list.list-view .deal a.go { padding-top: 4px; min-height: 28px; }
+      .deal-list.list-view a.deal { padding: 12px; gap: 12px; align-items: center; }
+      .deal-list.list-view a.deal .thumb { width: 72px; height: 72px; }
+      .deal-list.list-view a.deal h3 { font-size: 16px; }
+      .deal-list.list-view a.deal .price { font-size: 20px; }
+      .deal-list.list-view a.deal span.go { padding-top: 4px; min-height: 28px; }
       @media (max-width: 620px) {
-        .deal-list.list-view .thumb { width: 60px; height: 60px; }
+        .deal-list.list-view a.deal .thumb { width: 60px; height: 60px; }
       }
-
-      .feat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
-      .feat-meta .thumbs {
-        color: var(--gold);
-        font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
-      }
-      .feat-meta .posted { color: var(--ink-2); font-size: 14px; font-weight: 600; }
 
       .empty-note {
         display: none;
@@ -354,38 +337,36 @@
         display: none; flex-direction: column; gap: 8px;
       }
       .site-panel.active { display: flex; }
-      .site-panel h2 { font-size: 21px; margin: 0; }
-      .site-panel h2 .zh { color: var(--ink-2); font-size: 15px; font-weight: 600; }
+      .site-panel h2 { font-size: 21px; margin: 0; font-weight: 700; }
+      .site-panel h2 .zh { color: var(--ink-2); font-size: 15px; font-weight: 500; }
       .site-panel .what { color: var(--ink-2); font-size: 15px; margin: 0; line-height: 1.6; }
       .site-panel .flag {
         align-self: flex-start;
-        background: var(--gold-soft); color: var(--gold);
-        font-size: 13px; font-weight: 700; border-radius: 6px; padding: 3px 9px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px; color: var(--ink-3);
       }
-      .site-panel.cn { border-color: var(--gold); }
       .site-panel a.go {
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        display: inline-flex; align-items: center; gap: 6px;
         margin-top: 4px; align-self: flex-start;
-        background: var(--surface-2); color: var(--ink);
-        border: 1px solid var(--line); border-radius: 10px;
-        padding: 10px 14px; min-height: 44px;
-        font-weight: 700; font-size: 16px; text-decoration: none;
+        color: var(--ink); font-weight: 700; font-size: 15px; text-decoration: none;
+        padding: 8px 0; min-height: 40px;
       }
-      .site-panel .site-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+      .site-panel a.go:hover { text-decoration: underline; }
+      .site-panel .site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
       .site-panel .site-links a {
-        background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
-        border-radius: 10px; padding: 8px 14px; min-height: 40px;
+        color: var(--ink-2); padding: 8px 0; min-height: 40px;
         display: inline-flex; align-items: center;
-        font-weight: 600; font-size: 15px; text-decoration: none;
+        font-weight: 500; font-size: 15px; text-decoration: none;
       }
+      .site-panel .site-links a:hover { color: var(--ink); text-decoration: underline; }
 
       footer { margin-top: 24px; color: var(--ink-3); font-size: 14px; line-height: 1.6; }
       footer a { color: var(--ink-2); }
 
       /* One easing curve, named transitions only; press is a tiny scale down. */
       .tool-btn, .site-filter-btn, .refresh-btn, .signup-btn, .invite-copy, .copy-btn,
-      .site-panel a, .deal a.go, .src-link {
-        transition: background-color .15s cubic-bezier(.22, 1, .36, 1), color .15s cubic-bezier(.22, 1, .36, 1), border-color .15s cubic-bezier(.22, 1, .36, 1);
+      .site-panel a, a.deal, .featured, .src-link {
+        transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
       }
       button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </style>
@@ -397,26 +378,25 @@
         <!-- ===== Sidebar : filter deals by site ===== -->
         <nav class="side-nav" aria-label="按网站筛选 Deal">
           <span class="nav-label">看哪个网站的 Deal</span>
-          <button class="site-filter-btn" type="button" data-site-filter="all" aria-pressed="true">全部 / 首页 <span class="nav-sub">混排</span></button>
-          <button class="site-filter-btn" type="button" data-site-filter="slickdeals" aria-pressed="false">Slickdeals</button>
-          <button class="site-filter-btn" type="button" data-site-filter="dealmoon" aria-pressed="false">Dealmoon <span class="nav-sub">中文站</span></button>
-          <button class="site-filter-btn" type="button" data-site-filter="dealnews" aria-pressed="false">DealNews</button>
-          <button class="site-filter-btn" type="button" data-site-filter="bens" aria-pressed="false">Ben's Bargains</button>
-          <button class="site-filter-btn" type="button" data-site-filter="brads" aria-pressed="false">Brad's Deals</button>
-          <button class="site-filter-btn" type="button" data-site-filter="tech" aria-pressed="false">TechBargains</button>
-          <button class="site-filter-btn" type="button" data-site-filter="woot" aria-pressed="false">Woot!</button>
-          <button class="site-filter-btn" type="button" data-site-filter="hip2save" aria-pressed="false">Hip2Save</button>
-          <button class="site-filter-btn" type="button" data-site-filter="dealsea" aria-pressed="false">DealSea</button>
-          <p class="nav-home">默认是全部网站混在一起看；点一个站名，只看那个站的 deal。</p>
+          <button class="site-filter-btn" type="button" data-site-filter="all" aria-pressed="true">全部 / 首页 <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="slickdeals" aria-pressed="false">Slickdeals <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="dealmoon" aria-pressed="false">Dealmoon <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="dealnews" aria-pressed="false">DealNews <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="bens" aria-pressed="false">Ben's Bargains <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="brads" aria-pressed="false">Brad's Deals <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="tech" aria-pressed="false">TechBargains <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="woot" aria-pressed="false">Woot! <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="hip2save" aria-pressed="false">Hip2Save <span class="count"></span></button>
+          <button class="site-filter-btn" type="button" data-site-filter="dealsea" aria-pressed="false">DealSea <span class="count"></span></button>
         </nav>
 
         <div class="main-col">
 
           <header class="page-head">
-            <h1><span class="en">Slickdeals</span> 好 Deal</h1>
+            <h1>Slickdeals 好 Deal</h1>
             <div class="head-row">
               <button class="refresh-btn" id="refresh-btn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> 刷新</button>
-              <p class="updated">最后更新：<strong>2026 年 12 月 9 日中午 12:13</strong>（洛杉矶时间）· 头条每天早上更新一次 · 点刷新看最新版</p>
+              <p class="updated">最后更新：<strong>2026 年 12 月 9 日中午 12:55</strong>（洛杉矶时间）· 头条每天早上更新一次 · 点刷新看最新版</p>
             </div>
           </header>
 
@@ -433,12 +413,11 @@
           </section>
 
           <!-- ===== Featured: Costco x Uber Eats (Slickdeals) ===== -->
-          <section class="featured" id="featured" data-site="slickdeals" aria-labelledby="feat-title">
-            <span class="tag">今日头条 · Slickdeals</span>
+          <section class="featured" id="featured" data-site="slickdeals" aria-labelledby="feat-title" role="link" tabindex="0" aria-label="今日头条：Costco 用 Uber Eats 送货满 100 减 20%，点按看 Slickdeals 原帖">
+            <p class="feat-meta"><span>今日头条 · Slickdeals</span> · <span class="thumbs">赞 335</span> · <span class="posted">12月3日发布 · 96.6K 次浏览</span></p>
             <h2 id="feat-title">Costco 用 Uber Eats 送货：满 $100 减 20%，最高减 $60</h2>
-            <p class="feat-meta"><span class="thumbs">赞 335</span><span class="posted">12月3日发布 · 96.6K 次浏览</span></p>
             <div class="feat-top">
-              <img class="feat-thumb" src="https://www.shefinds.com/cdn-cgi/image/quality=80,format=auto,onerror=redirect,metadata=none/https://www.shefinds.com/files/2023/10/Costco-shopping-cart-at-checkout.jpg" alt="Costco 结账处的购物车" width="112" height="112" />
+              <img class="feat-thumb" src="https://www.shefinds.com/cdn-cgi/image/quality=80,format=auto,onerror=redirect,metadata=none/https://www.shefinds.com/files/2023/10/Costco-shopping-cart-at-checkout.jpg" alt="Costco 结账处的购物车" width="112" height="112" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
               <p class="lede">Costco 会员在 Uber Eats 上点 Costco 送货，结账输入优惠码就是 8 折。<b>只需 Costco 会员，只能送货、不能自提，限用一次。</b></p>
             </div>
 
@@ -451,9 +430,8 @@
               <div class="cell">
                 <div class="buy">买 $200</div>
                 <div class="off">减 $40</div>
-                <div class="note">&nbsp;</div>
               </div>
-              <div class="cell best">
+              <div class="cell">
                 <div class="buy">买 $300</div>
                 <div class="off">减 $60</div>
                 <div class="note">封顶，最划算</div>
@@ -487,7 +465,6 @@
           <section aria-labelledby="list-title">
             <div class="section-head">
               <h2 id="list-title">全部网站今日好 Deal</h2>
-              <p>所有网站混在一起</p>
             </div>
             <p class="filter-status" id="filter-status">现在看的是：<b>全部网站</b></p>
 
@@ -585,7 +562,7 @@
           </section>
 
           <footer>
-            <p>价格是 2026 年 12 月 9 日抓取时的数字，各站的 deal 随时可能涨价或下架，下单前点进原帖再确认一次。</p>
+            <p>价格是 <span id="footer-date">2026 年 12 月 9 日</span> 抓取时的数字，各站的 deal 随时可能涨价或下架，下单前点进原帖再确认一次。</p>
             <p>赞数只来自 Slickdeals 原帖，发布日期只写原帖上能查到的；查不到的卡片上就不显示，不编数字。DealSea 显示的是评论数。头条每天早上换一次当天最好的 deal，不做每小时自动更新。</p>
             <p>来源：左侧各网站</p>
           </footer>
@@ -607,7 +584,8 @@
         // Copy promo code
         var btn = document.getElementById('copy-btn');
         var code = document.getElementById('promo-code');
-        btn.addEventListener('click', function () {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
           var text = code.textContent.trim();
           function done() {
             btn.textContent = '已复制 ✓';
@@ -660,6 +638,24 @@
           });
         }
 
+        // Featured card: clicking anywhere opens the original post, except
+        // the copy button and the explicit source link, which keep working.
+        var featured = document.getElementById('featured');
+        var srcLink = document.querySelector('#featured .src-link');
+        function openFeatured() {
+          if (srcLink && srcLink.href) window.open(srcLink.href, '_blank', 'noopener');
+        }
+        featured.addEventListener('click', function (e) {
+          if (e.target.closest('button, a')) return;
+          openFeatured();
+        });
+        featured.addEventListener('keydown', function (e) {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target === featured) {
+            e.preventDefault();
+            openFeatured();
+          }
+        });
+
         // Sidebar site filter for the combined deal list
         var state = { site: 'all', sort: 'best', view: 'card' };
         var siteNames = {
@@ -673,6 +669,8 @@
         function applyData(data) {
           var upd = document.querySelector('.updated strong');
           if (upd && data.updatedLabel) upd.textContent = data.updatedLabel;
+          var fd = document.getElementById('footer-date');
+          if (fd && data.updatedLabel) fd.textContent = data.updatedLabel;
           var inv = data.invite || {};
           var codeEl = document.getElementById('invite-code');
           if (codeEl && inv.code) codeEl.textContent = inv.code;
@@ -682,8 +680,6 @@
           var h = data.headline || {};
           var featTitle = document.getElementById('feat-title');
           if (featTitle && h.title) featTitle.textContent = h.title;
-          var featTag = document.querySelector('#featured .tag');
-          if (featTag && h.tag) featTag.textContent = h.tag;
           var featThumbs = document.querySelector('#featured .feat-meta .thumbs');
           if (featThumbs && h.thumbs) featThumbs.textContent = '\u8d5e ' + h.thumbs;
           var featPosted = document.querySelector('#featured .feat-meta .posted');
@@ -695,9 +691,18 @@
           if (featLede && h.ledeHtml) featLede.innerHTML = h.ledeHtml;
           var promo = document.getElementById('promo-code');
           if (promo && h.promoCode) promo.textContent = h.promoCode;
-          var srcLink = document.querySelector('#featured .src-link');
           if (srcLink && h.sourceUrl) srcLink.href = h.sourceUrl;
           if (srcLink && h.sourceLabel) srcLink.textContent = h.sourceLabel;
+          // Sidebar counts, from the data itself.
+          var counts = { all: (data.deals || []).length };
+          (data.deals || []).forEach(function (d) {
+            counts[d.site] = (counts[d.site] || 0) + 1;
+          });
+          Array.prototype.slice.call(document.querySelectorAll('.site-filter-btn')).forEach(function (b) {
+            var c = b.querySelector('.count');
+            var n = counts[b.getAttribute('data-site-filter')];
+            if (c) c.textContent = (n === undefined ? '' : String(n));
+          });
         }
         var listEl = document.getElementById('deal-list');
         function renderDeals(dealData) {
@@ -708,8 +713,12 @@
           return isNaN(n) ? null : n;
         }
         (dealData.deals || []).forEach(function (d) {
-          var art = document.createElement('article');
+          // The whole card is one link to the original post (new tab).
+          var art = document.createElement('a');
           art.className = 'deal';
+          art.href = d.url;
+          art.target = '_blank';
+          art.rel = 'noopener';
           art.setAttribute('data-site', d.site);
           var priceN = parseNum(d.price);
           var wasN = parseNum(d.was);
@@ -723,6 +732,9 @@
           img.src = d.img;
           img.alt = d.alt || '';
           img.loading = 'lazy';
+          img.decoding = 'async';
+          img.referrerPolicy = 'no-referrer';
+          img.onerror = function () { this.remove(); };
           art.appendChild(img);
           var body = document.createElement('div');
           body.className = 'deal-body';
@@ -752,47 +764,28 @@
             pr.appendChild(st);
           }
           body.appendChild(pr);
-          var meta = document.createElement('div');
-          meta.className = 'deal-meta';
-          if (d.thumbs) {
-            var th = document.createElement('span');
-            th.className = 'thumbs';
-            th.textContent = '赞 ' + d.thumbs;
-            meta.appendChild(th);
+          // One quiet mono line: thumbs, comments, saving, date — only verified values.
+          var parts = [];
+          if (d.thumbs) parts.push('\u8d5e ' + d.thumbs);
+          if (d.comments) parts.push('\u8bc4\u8bba ' + d.comments);
+          if (discount > 0) parts.push('\u7701 ' + discount + '%');
+          if (d.postedLabel) parts.push(d.postedLabel);
+          if (parts.length) {
+            var meta = document.createElement('div');
+            meta.className = 'deal-meta';
+            meta.textContent = parts.join(' \u00b7 ');
+            body.appendChild(meta);
           }
-          if (d.comments) {
-            var cm = document.createElement('span');
-            cm.className = 'comments';
-            cm.textContent = '评论 ' + d.comments;
-            meta.appendChild(cm);
-          }
-          if (discount > 0) {
-            var sv = document.createElement('span');
-            sv.className = 'save';
-            sv.textContent = '省 ' + discount + '%';
-            meta.appendChild(sv);
-          }
-          if (d.postedLabel) {
-            var pd = document.createElement('span');
-            pd.className = 'posted';
-            pd.textContent = d.postedLabel;
-            meta.appendChild(pd);
-          }
-          if (meta.childNodes.length) body.appendChild(meta);
-          var a = document.createElement('a');
-          a.className = 'go';
-          a.href = d.url;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          a.textContent = d.linkText;
-          body.appendChild(a);
+          var go = document.createElement('span');
+          go.className = 'go';
+          go.textContent = d.linkText;
+          body.appendChild(go);
           art.appendChild(body);
           listEl.appendChild(art);
         });
         }
 
         var deals = [];
-        var featured = document.getElementById('featured');
         var empty = document.getElementById('empty-note');
         var status = document.getElementById('filter-status');
         var panels = Array.prototype.slice.call(document.querySelectorAll('.site-panel'));
