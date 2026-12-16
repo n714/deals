@@ -412,53 +412,28 @@
             </div>
           </section>
 
-          <!-- ===== Featured: Costco x Uber Eats (Slickdeals) ===== -->
-          <section class="featured" id="featured" data-site="slickdeals" aria-labelledby="feat-title" role="link" tabindex="0" aria-label="今日头条：Costco 用 Uber Eats 送货满 100 减 20%，点按看 Slickdeals 原帖">
-            <p class="feat-meta"><span>今日头条 · Slickdeals</span> · <span class="thumbs">赞 335</span> · <span class="posted">12月3日发布 · 96.6K 次浏览</span></p>
-            <h2 id="feat-title">Costco 用 Uber Eats 送货：满 $100 减 20%，最高减 $60</h2>
+          <!-- ===== Featured: daily headline, filled from deals.json; All/Home only ===== -->
+          <section class="featured" id="featured" data-site="" aria-labelledby="feat-title" role="link" tabindex="0" aria-label="今日头条" style="display:none">
+            <p class="feat-meta"><span id="feat-site">今日头条</span> · <span class="thumbs"></span> · <span class="posted"></span></p>
+            <h2 id="feat-title">正在加载今日头条…</h2>
             <div class="feat-top">
-              <img class="feat-thumb" src="https://www.shefinds.com/cdn-cgi/image/quality=80,format=auto,onerror=redirect,metadata=none/https://www.shefinds.com/files/2023/10/Costco-shopping-cart-at-checkout.jpg" alt="Costco 结账处的购物车" width="112" height="112" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
-              <p class="lede">Costco 会员在 Uber Eats 上点 Costco 送货，结账输入优惠码就是 8 折。<b>只需 Costco 会员，只能送货、不能自提，限用一次。</b></p>
+              <img class="feat-thumb" src="" alt="" width="112" height="112" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+              <p class="lede"></p>
             </div>
 
-            <div class="math" aria-label="减多少看买多少">
-              <div class="cell">
-                <div class="buy">买 $100</div>
-                <div class="off">减 $20</div>
-                <div class="note">刚到门槛</div>
-              </div>
-              <div class="cell">
-                <div class="buy">买 $200</div>
-                <div class="off">减 $40</div>
-              </div>
-              <div class="cell">
-                <div class="buy">买 $300</div>
-                <div class="off">减 $60</div>
-                <div class="note">封顶，最划算</div>
-              </div>
-            </div>
+            <div class="math" id="feat-math" aria-label="减多少看买多少"></div>
 
-            <div class="code-row">
+            <div class="code-row" id="feat-code-row">
               <span class="label">优惠码</span>
-              <code id="promo-code">UBERCOSTCO</code>
+              <code id="promo-code"></code>
               <button class="copy-btn" id="copy-btn" type="button">复制</button>
             </div>
 
-            <ol class="steps">
-              <li><b>先买礼卡（可选，再省一层）：</b>在 Costco 买 Uber 礼卡，$79.99 买 $100 面值，先充进你的 Uber 账户。注意：不要在 Uber Eats 里买礼卡；礼卡金额不算进下面的 $300。</li>
-              <li><b>凑单到 $300：</b>打开 Uber Eats，选 Costco 送货（下单前先把 Costco 会员绑到 Uber Eats 账户里），购物车凑到正好 $300。</li>
-              <li><b>输码确认：</b>结账时输入 <b>UBERCOSTCO</b>，确认已减 $60、应付变成 $240，再付款。</li>
-              <li class="total"><b>付款顺序：</b>先用充好的 $100 礼卡，剩下 $140 用银行卡付。<br>$300 的东西实际花 <span class="big">$79.99 + $140 = $219.99</span>（不算运费、小费和加价）</li>
-            </ol>
+            <ol class="steps" id="feat-steps"></ol>
 
-            <ul class="fineprint">
-              <li>有效期到 <b>2027 年 1 月 1 日凌晨 2:59（美东时间）</b>，限用一次。</li>
-              <li>Uber Eats 上的 Costco 价格比店里贵约 10–15%，另有服务费和小费。</li>
-              <li>Apple 产品不参加；酒类等受管制商品可能不参加。</li>
-              <li>结账前截个图，确认 $60 已经扣掉再付钱。</li>
-            </ul>
+            <ul class="fineprint" id="feat-fineprint"></ul>
 
-            <a class="src-link" href="https://slickdeals.net/sh/thread-20469861/e/3/c/deal-details/au/34bc4d22f37711f191e52a5caf584d55/" target="_blank" rel="noopener">看 Slickdeals 原帖 →</a>
+            <a class="src-link" href="#" target="_blank" rel="noopener">看原帖 →</a>
           </section>
 
           <!-- ===== Combined deal list : all sites mixed ===== -->
@@ -680,6 +655,8 @@
           var h = data.headline || {};
           var featTitle = document.getElementById('feat-title');
           if (featTitle && h.title) featTitle.textContent = h.title;
+          var featSite = document.getElementById('feat-site');
+          if (featSite && h.site) featSite.textContent = '\u4eca\u65e5\u5934\u6761 \u00b7 ' + (siteNames[h.site] || h.site);
           var featThumbs = document.querySelector('#featured .feat-meta .thumbs');
           if (featThumbs && h.thumbs) featThumbs.textContent = '\u8d5e ' + h.thumbs;
           var featPosted = document.querySelector('#featured .feat-meta .posted');
@@ -691,6 +668,29 @@
           if (featLede && h.ledeHtml) featLede.innerHTML = h.ledeHtml;
           var promo = document.getElementById('promo-code');
           if (promo && h.promoCode) promo.textContent = h.promoCode;
+          // Headline detail blocks come from deals.json too, so the daily
+          // headline can rotate without title/steps mismatching. A block
+          // with no data in the JSON is hidden instead of showing stale text.
+          var featMath = document.getElementById('feat-math');
+          if (featMath) {
+            if (h.mathHtml) { featMath.innerHTML = h.mathHtml; featMath.style.display = ''; }
+            else if (h.title) featMath.style.display = 'none';
+          }
+          var featCodeRow = document.getElementById('feat-code-row');
+          if (featCodeRow && h.title) featCodeRow.style.display = h.promoCode ? '' : 'none';
+          var featSteps = document.getElementById('feat-steps');
+          if (featSteps) {
+            if (h.stepsHtml) { featSteps.innerHTML = h.stepsHtml; featSteps.style.display = ''; }
+            else if (h.title) featSteps.style.display = 'none';
+          }
+          var featFine = document.getElementById('feat-fineprint');
+          if (featFine) {
+            if (h.fineprintHtml) { featFine.innerHTML = h.fineprintHtml; featFine.style.display = ''; }
+            else if (h.title) featFine.style.display = 'none';
+          }
+          var featSection = document.getElementById('featured');
+          if (featSection && h.site) featSection.setAttribute('data-site', h.site);
+          if (featSection && h.title) featSection.setAttribute('aria-label', '\u4eca\u65e5\u5934\u6761\uff1a' + h.title);
           if (srcLink && h.sourceUrl) srcLink.href = h.sourceUrl;
           if (srcLink && h.sourceLabel) srcLink.textContent = h.sourceLabel;
           // Sidebar counts, from the data itself.
